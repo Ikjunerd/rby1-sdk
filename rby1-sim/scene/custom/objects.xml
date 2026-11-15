@@ -1,0 +1,42 @@
+<!--
+  시뮬레이터 씬에 추가할 사용자 객체.
+  model_v1.2.xml 이 이 파일을 include 한다. 경로는 model_v1.2.xml 기준(= 컨테이너의
+  /root/exe/app/models/rby1a/mujoco/) 이므로 메시는 custom/meshes/... 로 적는다.
+
+  STL 바꾸기: custom/meshes/ 에 넣고 아래 mesh file 만 바꾸면 된다.
+  - CAD 에서 mm 단위로 뽑은 STL 이면 scale="0.001 0.001 0.001"
+  - 위치 pos 는 m 단위, 로봇 base 원점 기준 (+x 가 로봇 정면)
+-->
+<mujoco>
+  <asset>
+    <mesh name="user_object" file="custom/meshes/object.stl" scale="1 1 1"/>
+  </asset>
+
+  <worldbody>
+    <!--
+      테이블: 높이 0.6 m (상판 윗면), 상판 가로(y) 70 cm x 세로(x) 50 cm, 두께 3 cm.
+      로봇 base 앞 끝이 x≈0.31 이라 테이블 앞 모서리를 x=0.45 에 둔다 (중심 x=0.70).
+      joint 가 없으므로 고정 물체. MuJoCo box size 는 반치수(half-size)다.
+    -->
+    <body name="table" pos="0.70 0 0">
+      <geom name="table_top" type="box" size="0.25 0.35 0.015" pos="0 0 0.585"
+            rgba="0.55 0.38 0.22 1" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="table_leg_fl" type="box" size="0.02 0.02 0.285" pos=" 0.22  0.32 0.285" rgba="0.3 0.3 0.3 1" contype="1" conaffinity="1"/>
+      <geom name="table_leg_fr" type="box" size="0.02 0.02 0.285" pos=" 0.22 -0.32 0.285" rgba="0.3 0.3 0.3 1" contype="1" conaffinity="1"/>
+      <geom name="table_leg_bl" type="box" size="0.02 0.02 0.285" pos="-0.22  0.32 0.285" rgba="0.3 0.3 0.3 1" contype="1" conaffinity="1"/>
+      <geom name="table_leg_br" type="box" size="0.02 0.02 0.285" pos="-0.22 -0.32 0.285" rgba="0.3 0.3 0.3 1" contype="1" conaffinity="1"/>
+    </body>
+
+    <!--
+      freejoint: 떨어지고 밀리는 물체. 고정된 물체(테이블 등)로 쓰려면 freejoint 줄을 지운다.
+      로봇 바디들 뒤에 붙으므로 로봇의 qpos 인덱스는 바뀌지 않는다.
+    -->
+    <body name="user_object" pos="0.70 0 0.66">
+      <freejoint name="user_object_free"/>
+      <!-- contype/conaffinity=1: 바닥, 로봇과 모두 충돌 (로봇 충돌 geom 은 contype=1, conaffinity=0) -->
+      <geom name="user_object_geom" type="mesh" mesh="user_object"
+            rgba="0.9 0.5 0.1 1" mass="0.5"
+            contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+    </body>
+  </worldbody>
+</mujoco>

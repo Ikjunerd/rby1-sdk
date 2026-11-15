@@ -4,7 +4,7 @@
 
 - SDK 버전: `rby1-sdk 0.10.0` (Python)
 - 시뮬레이터 이미지: `rby1-sim:nonroot` (원본 `rainbowroboticsofficial/rby1-sim:0.10.6-a_v1.2` 기반, 로컬 빌드)
-- compose 파일: `~/dev/rby1-sdk/rby1-sim/docker-compose.sim.yaml`
+- compose 파일: `~/GitHub/rby1-sdk/rby1-sim/docker-compose.sim.yaml`
 - 기본 접속 주소: `localhost:50051` (gRPC)
 
 ---
@@ -98,7 +98,7 @@ docker stop rby1-sim-rby1-sim-1
 `up`은 **컨테이너를 새로 만드는** 명령이다. 최초 1회, 또는 compose 설정이나 `DISPLAY`가 바뀌었을 때만 쓴다.
 
 ```bash
-cd ~/dev/rby1-sdk/rby1-sim && docker compose -f docker-compose.sim.yaml up -d --build
+cd ~/GitHub/rby1-sdk/rby1-sim && docker compose -f docker-compose.sim.yaml up -d --build
 ```
 
 `--build`가 필요한 이유는 원본 이미지를 그대로 쓰지 않고 로컬 파생 이미지(`rby1-sim:nonroot`)를 빌드하기 때문이다. 원본 이미지 pull은 최초 빌드 때 한 번만 일어난다.
@@ -154,9 +154,9 @@ xhost +SI:localuser:root
 
 ### `DISPLAY` 주의
 
-`DISPLAY` 값은 **컨테이너 생성 시점**에 박힌다 (현재 `:1`). 나중에 `DISPLAY`가 바뀌면 `start`로는 반영되지 않으니 컨테이너를 지우고 `up`으로 다시 만들어야 한다. `up`을 실행하는 터미널에서 `echo $DISPLAY`를 먼저 확인할 것.
+`DISPLAY` 값은 **컨테이너 생성 시점**에 박힌다 (현재 `:0`, 이전 세션에서는 `:1` 이었다). 나중에 `DISPLAY`가 바뀌면 `start`로는 반영되지 않으니 컨테이너를 지우고 `up`으로 다시 만들어야 한다. `up`을 실행하는 터미널에서 `echo $DISPLAY`를 먼저 확인할 것.
 
-### 파일 내용 (`~/dev/rby1-sdk/rby1-sim/`)
+### 파일 내용 (`~/GitHub/rby1-sdk/rby1-sim/`)
 
 `Dockerfile`:
 
@@ -184,6 +184,23 @@ services:
     network_mode: host
 ```
 
+### 씬에 객체(STL) 추가
+
+앱은 항상 `/root/exe/app/models/rby1a/mujoco/model_v1.2.xml` 을 읽는다. compose 가 `rby1-sim/scene/model_v1.2.xml`(원본 + `custom/objects.xml` include 한 줄)과 `rby1-sim/scene/custom/` 을 그 자리에 마운트한다.
+
+- 객체 정의: `rby1-sim/scene/custom/objects.xml` (메시 경로, 위치, 질량, 충돌)
+- 메시: `rby1-sim/scene/custom/meshes/` — **binary STL 만 된다.** ASCII 면 `python3 rby1-sim/scene/stl_to_binary.py 파일.stl`
+- mm 단위 CAD 출력이면 `scale="0.001 0.001 0.001"`
+- 수정 후 `docker restart rby1-sim-rby1-sim-1` 로 반영
+
+### X 인증 (Wayland 세션)
+
+GNOME Wayland 의 Xwayland 는 `SI:localuser` 허용 없이 쿠키 인증만 받는 경우가 있다 (`xhost` 출력에 사용자가 없음 → `ERROR: Could not initialize GLFW`). 그래서 `/run/user/1000` 을 읽기 전용으로 붙이고 기동 시 `.mutter-Xwaylandauth.*` 를 `XAUTHORITY` 로 잡는다 (compose `command`). 쿠키 파일명이 로그인마다 바뀌어도 재생성 없이 동작한다. 이 래퍼에서 exec 하려고 Dockerfile 에서 `app_main` 도 755 로 연다.
+
+### 창을 닫으면 `Exited (139)`
+
+시뮬레이터 창을 X 로 닫으면 앱이 세그폴트로 끝난다. 크래시가 아니라 정상 종료로 보면 된다 — `docker start` 로 다시 띄운다.
+
 ### 상태 확인
 
 ```bash
@@ -203,7 +220,7 @@ python3 -c "import rby1_sdk as rby; r=rby.create_robot('localhost:50051','a'); p
 예제들이 `importlib.import_module("00_helper")`로 헬퍼를 불러오기 때문에, 다른 디렉토리에서 실행하면 import가 깨진다.
 
 ```bash
-cd ~/dev/rby1-sdk/examples/python
+cd ~/GitHub/rby1-sdk/examples/python
 python3 01_hello_rby1.py --address localhost:50051
 ```
 
@@ -288,7 +305,7 @@ nc -zv 192.168.30.1 50051
 ```
 
 ```bash
-cd ~/dev/rby1-sdk/examples/python && python3 01_hello_rby1.py --address 192.168.30.1:50051 --model a
+cd ~/GitHub/rby1-sdk/examples/python && python3 01_hello_rby1.py --address 192.168.30.1:50051 --model a
 ```
 
 `ping`은 되는데 `nc`가 막히면 로봇 쪽 RPC 서버가 안 떠 있거나 방화벽 문제다.
@@ -356,7 +373,7 @@ cd ~/dev/rby1-sdk/examples/python && python3 01_hello_rby1.py --address 192.168.
 ### 실행
 
 ```bash
-cd ~/dev/rby1-sdk/examples/python
+cd ~/GitHub/rby1-sdk/examples/python
 python3 90_gamepad_teleop.py --address localhost:50051 --model a
 ```
 

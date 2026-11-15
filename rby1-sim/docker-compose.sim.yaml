@@ -11,6 +11,18 @@ services:
       - HOME=/tmp              # UID 가 /etc/passwd 에 없어 HOME 이 / 로 잡히는 것 방지
     volumes:
       - /tmp/.X11-unix:/tmp/.X11-unix
+      # Wayland(GNOME) 세션의 Xwayland 는 SI:localuser 허용 없이 쿠키 인증만 받는다.
+      # 쿠키 파일명(.mutter-Xwaylandauth.XXXXXX)이 로그인마다 바뀌므로
+      # 디렉토리째 붙이고 기동 시점에 찾는다 (아래 command).
+      - /run/user/1000:/run/user/1000:ro
+      # 씬 커스터마이즈: 앱이 고정으로 읽는 model_v1.2.xml 을 덮어쓰고 사용자 객체 폴더를 붙인다.
+      # 내용 수정 후에는 docker restart 만 하면 반영된다 (마운트 추가/변경 시에만 up 필요).
+      - ./scene/model_v1.2.xml:/root/exe/app/models/rby1a/mujoco/model_v1.2.xml:ro
+      - ./scene/custom:/root/exe/app/models/rby1a/mujoco/custom:ro
     devices:
       - /dev/dri:/dev/dri
     network_mode: host
+    command:
+      - sh
+      - -c
+      - export XAUTHORITY="$$(ls /run/user/1000/.mutter-Xwaylandauth.* 2>/dev/null | head -1)"; exec ./app_main
