@@ -428,17 +428,95 @@ INFO - Triggers: digital buttons 7/8
 - 원본 `rby1_v1.2.xml`은 왼손 `ee_finger_l2`에 180° 회전이 빠져 있어서 왼손 간격이 변하지 않는다. 스크립트가 임시 복사본에서만 이를 고친다(URDF 배치 기준).
 - 녹화(`--collect`)는 아직 연결돼 있지 않다.
 
+#### 다른 PC에서 처음 셋업하기
+
+Docker와 시뮬 컨테이너는 **필요 없다**. Python 패키지만 맞추면 된다. 기준 환경은 Ubuntu와 Python 3.12다.
+
+**1) 레포 받기.** 모델(`models/rby1a/mujoco`)과 씬(`rby1-sim/scene/custom/`, STL 포함)이 레포에 들어 있다. 스크립트는 자기 위치를 기준으로 레포를 찾으므로 clone 위치는 상관없다.
+
 ```bash
-python3 -m pip install --user --break-system-packages "mujoco==3.2.0"
+git clone https://github.com/Ikjunerd/rby1-sdk.git ~/GitHub/rby1-sdk
 ```
 
-MuJoCo 4.x는 이 모델을 거부한다(`WHEEL/geoms.xml already included`). 컨테이너와 같은 3.2.0을 쓴다.
+이미 받아 둔 PC라면 `git pull`만 하면 된다.
+
+**2) Python 버전 확인.** `mujoco==3.2.0`은 Python 3.12까지만 휠이 있다. 3.13 이상이면 설치가 안 된다(그때는 3.12 venv/conda를 따로 만든다).
 
 ```bash
-cd ~/GitHub/rby1-sdk/examples/python && python3 95_mujoco_teleop.py
+python3 --version
 ```
 
-패드 없이 동작만 확인하려면 `--demo`(스크립트 입력)를 쓰고, 창 없이 돌리려면 `--headless`를 붙인다.
+**3) 패키지 설치.** `00_helper.py`가 맨 위에서 `rby1_sdk`를 import하므로, SDK 연결을 안 써도 `rby1-sdk`는 깔려 있어야 한다.
+
+```bash
+python3 -m pip install --user --break-system-packages "mujoco==3.2.0" rby1-sdk pygame numpy
+```
+
+venv 안이라면 `--user --break-system-packages` 없이 `pip install ...`로 설치한다.
+
+**MuJoCo 버전은 반드시 3.2.0이다.** 4.x는 이 모델을 거부한다(`WHEEL/geoms.xml already included`). 시뮬 컨테이너도 3.2.0이다. 이미 4.x가 깔려 있었다면 지우고 폴더까지 정리한 뒤 다시 설치한다. 남은 플러그인 `.so` 때문에 `libmujoco.so.4.x: cannot open shared object file` 에러가 난다.
+
+```bash
+python3 -m pip uninstall -y --break-system-packages mujoco && rm -rf ~/.local/lib/python3.12/site-packages/mujoco
+```
+
+**4) 설치 확인.**
+
+```bash
+python3 -c "import mujoco, rby1_sdk, pygame; print(mujoco.__version__)"
+```
+
+`3.2.0`이 나오면 된다.
+
+**5) 창 없이 동작 확인.** 화면이 없는 PC에서도 된다.
+
+```bash
+cd ~/GitHub/rby1-sdk/examples/python && python3 95_mujoco_teleop.py --demo --headless
+```
+
+마지막 줄 근처에 다음과 같이 나오면 정상이다. 손가락 간격은 열림 106 mm, 닫힘 6 mm다.
+
+```
+right: tracking error 0.0 mm, finger gap 106.0 mm
+left: tracking error 0.0 mm, finger gap 106.0 mm
+```
+
+**6) 뷰어로 데모 보기.** 약 8.5초 동안 그리퍼 여닫기, 오른팔 이동, ready 복귀가 자동으로 실행된다. 끝나도 창은 남아 있으니 창을 닫거나 Ctrl+C로 끝낸다.
+
+```bash
+python3 95_mujoco_teleop.py --demo
+```
+
+**7) 게임패드.** 연결 확인(`lsusb`에 패드 이름이 보여야 한다) → 매핑 확인 → 실행 순서다. VMware VM이면 먼저 **VM → Removable Devices → (패드) → Connect**로 패드를 VM에 넘겨야 한다.
+
+```bash
+lsusb | grep -viE "hub|vmware"
+```
+
+```bash
+python3 95_mujoco_teleop.py --probe
+```
+
+```bash
+python3 95_mujoco_teleop.py
+```
+
+옵션: `--no-objects`는 테이블과 객체를 빼고 로봇만 띄운다.
+
+#### 문제가 생기면
+
+| 증상 | 원인 / 조치 |
+|---|---|
+| `XML Error: File '.../WHEEL/geoms.xml' already included` | MuJoCo 4.x다. 3.2.0으로 다시 설치한다(위 3번). |
+| `libmujoco.so.4.x.x: cannot open shared object file` | 4.x를 지운 뒤 폴더가 남았다. `rm -rf` 후 재설치한다. |
+| `No matching distribution found for mujoco==3.2.0` | Python 3.13 이상이다. 3.12 환경을 쓴다. |
+| `No module named 'rby1_sdk'` | `pip install rby1-sdk`. |
+| `No gamepad found` | 패드가 OS에 안 잡혔다. VMware면 Removable Devices에서 Connect한다. `--demo`는 패드 없이 된다. |
+| `GLFWError: Wayland: The platform does not provide the window position` | 경고일 뿐이다. 무시해도 된다. |
+| 창이 안 뜬다 (SSH 등) | 디스플레이가 없다. `--headless`로만 돌릴 수 있다. |
+| `left finger patch no longer applies` | 레포의 `rby1_v1.2.xml`이 바뀌었다. 스크립트의 `_LEFT_FINGER_FIX`를 새 내용에 맞춘다. |
+
+Windows는 실행할 때 임시 폴더에 심볼릭 링크를 만들다가 실패할 수 있고(개발자 모드 필요), macOS는 뷰어를 `python3` 대신 `mjpython`으로 실행해야 한다. 둘 다 확인하지 않았다.
 
 ---
 
