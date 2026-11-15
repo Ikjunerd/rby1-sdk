@@ -419,6 +419,27 @@ INFO - Gamepad: Nintendo Co., Ltd. Pro Controller (4 axes, 14 buttons)
 INFO - Triggers: digital buttons 7/8
 ```
 
+### 그리퍼까지 시뮬에서 움직이려면 (`95_mujoco_teleop.py`)
+
+시뮬 컨테이너는 그리퍼를 못 움직인다. 모델에 핑거 조인트는 있지만 구동기가 없고, `GripperCommandService`는 요청을 로그만 찍고 OK를 돌려준다. 그래서 `95_mujoco_teleop.py`는 컨테이너 대신 **MuJoCo를 로컬에서 직접** 돌린다. 같은 rby1a v1.2 모델과 `rby1-sim/scene/custom/` 객체를 쓰고, 양손에 그리퍼 구동기를 추가했다.
+
+- SDK/gRPC를 거치지 않는다. 컨테이너가 꺼져 있어도 되고, `--address`는 없다.
+- 조작은 90번과 같다. 추가로 **LT/RT가 실제로 핑거를 여닫고**(열림 106 mm, 닫힘 6 mm, 파지력 60 N), **Back**은 ready 자세로 복귀한다.
+- 원본 `rby1_v1.2.xml`은 왼손 `ee_finger_l2`에 180° 회전이 빠져 있어서 왼손 간격이 변하지 않는다. 스크립트가 임시 복사본에서만 이를 고친다(URDF 배치 기준).
+- 녹화(`--collect`)는 아직 연결돼 있지 않다.
+
+```bash
+python3 -m pip install --user --break-system-packages "mujoco==3.2.0"
+```
+
+MuJoCo 4.x는 이 모델을 거부한다(`WHEEL/geoms.xml already included`). 컨테이너와 같은 3.2.0을 쓴다.
+
+```bash
+cd ~/GitHub/rby1-sdk/examples/python && python3 95_mujoco_teleop.py
+```
+
+패드 없이 동작만 확인하려면 `--demo`(스크립트 입력)를 쓰고, 창 없이 돌리려면 `--headless`를 붙인다.
+
 ---
 
 ## 7. 트러블슈팅
