@@ -92,6 +92,21 @@ _LEFT_FINGER_FIX = [
      '<body name="ee_finger_l2" pos="-0.003 0 -0.2001" quat="0 0 0 1">'),
 ]
 
+# A flat pad on the gripping face of all four fingers. The stock finger mesh collides as a
+# convex hull, which gives ONE contact point per finger: a thin part then creeps out of the
+# grip over a couple of seconds, and once the hull is deeper into the part than the part is
+# thick, MuJoCo flips the contact normal from sideways to vertical and the fingers close
+# straight through it. A box pad meets a box-shaped part face to face -- four contact points
+# that hold. The pad sits flush with the mesh's inner face (3.3 mm from the finger origin)
+# and covers the lower 50 mm of it; priority makes its friction govern the contact.
+_FINGER_PAD = [(
+    '<include file="./assets/EE_FINGER/geoms.xml" />',
+    '<include file="./assets/EE_FINGER/geoms.xml" />'
+    '<geom type="box" size="0.0015 0.016 0.025" pos="-0.0023 0 -0.030"'
+    ' rgba="0.1 0.7 0.2 0.5" group="3" contype="1" conaffinity="0"'
+    ' condim="4" friction="2 0.05 0.01" priority="2" solref="0.004 1"/>',
+)]
+
 
 def _patched_robot(tmp):
     """Copy of rby1_v1.2.xml next to the scene, with the left fingers fixed.
@@ -103,9 +118,9 @@ def _patched_robot(tmp):
     os.symlink(os.path.join(os.path.dirname(ROBOT_XML), "assets"), os.path.join(tmp, "assets"))
     with open(ROBOT_XML) as f:
         xml = f.read()
-    for old, new in _LEFT_FINGER_FIX:
+    for old, new in _LEFT_FINGER_FIX + _FINGER_PAD:
         if old not in xml:
-            raise RuntimeError(f"rby1_v1.2.xml changed, left finger patch no longer applies: {old}")
+            raise RuntimeError(f"rby1_v1.2.xml changed, finger patch no longer applies: {old}")
         xml = xml.replace(old, new)
     path = os.path.join(tmp, "rby1_v1.2_patched.xml")
     with open(path, "w") as f:
@@ -135,7 +150,10 @@ def build_scene(objects=True):
         for side in SIDES
     )
     xml = f"""<mujoco model="rby1a_local">
-  <option timestep="0.002" solver="CG" iterations="30" tolerance="1e-6"/>
+  <!-- impratio: 마찰 구속의 임피던스를 법선 대비 몇 배로 둘지. 기본값 1 이면 쥔 물체가
+       초당 2~3 mm 씩 스르륵 빠져나온다 (미끄러지는 게 아니라 구속이 물러서 생기는 크리프).
+       10 이면 멈춘다. 20 까지 올리면 손가락이 물체를 뚫고 닫히면서 불안정해진다. -->
+  <option timestep="0.002" solver="CG" iterations="30" tolerance="1e-6" impratio="10"/>
   <default>
     <default class="visual"><geom group="2" type="mesh" contype="0" conaffinity="0"/></default>
     <default class="collision"><geom group="3" type="mesh" contype="1" conaffinity="0"/></default>
