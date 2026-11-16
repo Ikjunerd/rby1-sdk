@@ -24,32 +24,35 @@
       테이블: 높이 0.6 m (상판 윗면), 상판 가로(y) 70 cm x 세로(x) 50 cm, 두께 3 cm.
       joint 가 없으므로 고정 물체. MuJoCo box size 는 반치수(half-size)다.
 
-      중심 x=0.70 (앞 모서리 0.45) 에서 x=0.60 (앞 모서리 0.35) 으로 당겼다.
-      팔만 움직이는 텔레오퍼레이션(허리는 ready 자세 고정)에서 오른손이 상판 높이로
-      내려갈 수 있는 범위가 x ≤ 0.45, y ∈ [-0.40,-0.10] 라, 앞 모서리가 0.45 면
-      상판에 손이 닿지 않는다. 상판 높이(z 0.56~0.64)에서 가장 앞으로 나온 로봇 부품이
-      link_torso_2 의 x=0.314, base+바퀴가 x=0.329 라 앞 모서리 0.35 / 앞다리 0.38 이
-      부딪히지 않는 한계다.
+      중심 x=0.58, 앞 모서리 x=0.33. 로봇 쪽으로 더 붙일 수 없는 이유는, 상판 높이
+      (z 0.55~0.60)에서 가장 앞으로 나온 로봇 부품이 ready 자세의 왼팔 x=0.306 이라
+      2 cm 정도만 띄운 값이기 때문이다.
+
+      앞다리는 상판 중심에서 ±0.15 로 당겨 놨다 (전에는 ±0.22). 허리를 55/-110/55 로
+      낮추면서 무릎(link_torso_2)이 z 0.40~0.55 구간에서 x=0.361 까지 나오는데,
+      ±0.22 자리(앞다리 x=0.36~0.40)면 거기에 부딪힌다. 지금은 앞다리가 x=0.41~0.45 라
+      5 cm 정도 여유가 있다. 상판이 앞으로 10 cm 내밀어 있는 평범한 책상 모양이다.
     -->
-    <body name="table" pos="0.60 0 0">
+    <body name="table" pos="0.58 0 0">
       <geom name="table_top" type="box" size="0.25 0.35 0.015" pos="0 0 0.585"
             rgba="0.55 0.38 0.22 1" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
-      <geom name="table_leg_fl" type="box" size="0.02 0.02 0.285" pos=" 0.22  0.32 0.285" rgba="0.3 0.3 0.3 1" contype="1" conaffinity="1"/>
-      <geom name="table_leg_fr" type="box" size="0.02 0.02 0.285" pos=" 0.22 -0.32 0.285" rgba="0.3 0.3 0.3 1" contype="1" conaffinity="1"/>
-      <geom name="table_leg_bl" type="box" size="0.02 0.02 0.285" pos="-0.22  0.32 0.285" rgba="0.3 0.3 0.3 1" contype="1" conaffinity="1"/>
-      <geom name="table_leg_br" type="box" size="0.02 0.02 0.285" pos="-0.22 -0.32 0.285" rgba="0.3 0.3 0.3 1" contype="1" conaffinity="1"/>
+      <geom name="table_leg_fl" type="box" size="0.02 0.02 0.285" pos=" 0.15  0.32 0.285" rgba="0.3 0.3 0.3 1" contype="1" conaffinity="1"/>
+      <geom name="table_leg_fr" type="box" size="0.02 0.02 0.285" pos=" 0.15 -0.32 0.285" rgba="0.3 0.3 0.3 1" contype="1" conaffinity="1"/>
+      <geom name="table_leg_bl" type="box" size="0.02 0.02 0.285" pos="-0.15  0.32 0.285" rgba="0.3 0.3 0.3 1" contype="1" conaffinity="1"/>
+      <geom name="table_leg_br" type="box" size="0.02 0.02 0.285" pos="-0.15 -0.32 0.285" rgba="0.3 0.3 0.3 1" contype="1" conaffinity="1"/>
     </body>
 
     <!--
       [고정] 로워 케이스. joint 가 없으므로 테이블(=월드)에 붙박이다.
       STL 원점이 bbox 중심이라 pos 가 곧 케이스 중심이다. 바닥면이 원점에서 -0.0289 라
       상판(z=0.6) 에 앉히려면 pos z = 0.6 + 0.0289 = 0.6289.
-      앞으로 바짝 당긴 이유: 팔이 닿는 한계가 x ≤ 0.45 라서다. 케이스는 x∈[0.364,0.556]
-      을 차지하니 앞쪽 1/3 이 작업 가능 영역이고, 거기에 퓨즈를 꽂게 된다.
+      앞으로 바짝 당긴 이유: 허리를 낮춘 뒤에도 오른손이 상판 높이로 내려갈 수 있는
+      범위가 x ≤ 0.46 이라서다. 케이스는 x∈[0.354,0.546] 을 차지하니 앞쪽 절반 정도가
+      작업 가능 영역이고, 거기에 퓨즈를 꽂게 된다.
       (목표점은 ready 자세 기준 ±BOX(0.35,0.35,0.30) 로도 잘린다 — 00_helper.py 의 BOX.)
       - 돌리고 싶으면 quat 을 주면 된다. 지금은 STL 방향 그대로가 원하는 방향이다.
     -->
-    <body name="lline_case" pos="0.46 0 0.6289">
+    <body name="lline_case" pos="0.45 0 0.6289">
       <geom name="lline_case_geom" type="mesh" mesh="lline_case"
             rgba="0.25 0.35 0.5 1" mass="0.6"
             contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
@@ -62,7 +65,7 @@
       ready 자세에서 두 손가락이 x 로 벌어지므로, 손목을 돌리지 않고 폭을 바로 물 수 있다.
       바닥이 상판에 닿도록 pos z = 0.6 + 9.915/2 mm = 0.6050.
       위치는 케이스 오른쪽 빈자리 (0.40, -0.25) — 오른손이 상판까지 내려갈 수 있는
-      x ≤ 0.45, y ∈ [-0.40,-0.10] 한가운데다.
+      x ≤ 0.46, y ∈ [-0.40,-0.10] 한가운데다.
     -->
     <body name="lline_fuse" pos="0.40 -0.25 0.6050" quat="0.70710678 0 0 0.70710678">
       <freejoint name="lline_fuse_free"/>
@@ -76,7 +79,7 @@
            priority="1": 없으면 접촉 파라미터가 상대 geom 과 평균돼 아래 solref 가 거의 안 먹는다.
            solref="0.004 1": 접촉을 단단하게. 무르면 손가락이 파고들다가 판이 얇은 탓에
              접촉 법선이 옆(x)이 아니라 위(z)로 뒤집혀, 손가락이 저항 없이 닫혀 버린다.
-             0.004 는 timestep(0.002) 의 2배로 안정적으로 쓸 수 있는 하한이다.
+             0.004 는 timestep(0.001) 의 4배다. timestep 의 2배 아래로는 내리지 말 것.
            mass="0.05": 실제 퓨즈 무게대. MuJoCo 접촉 강성이 질량에 비례해서 너무 가벼우면
              접촉이 물러진다. 0.02 까지 내리면 집히는 게 불안정해진다.
            friction/condim: 손가락 사이에서 미끄러지고 비틀리는 것을 줄인다.

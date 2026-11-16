@@ -1,0 +1,79 @@
+<!--
+  objects.xml 과 같은 물체를 "형상 그대로" 충돌시키는 버전.
+
+  왜 두 벌인가:
+  - MuJoCo 는 type="mesh" 충돌을 항상 볼록껍질(convex hull)로 바꾼다. 케이스의 움푹한 곳,
+    퓨즈의 구멍은 전부 메워진 통짜가 된다. 그래서 objects.xml 에서는 퓨즈를 박스로 근사했다.
+  - 여기서는 sdf 플러그인(mujoco.sdf.sdflib)으로 메시에서 부호거리장(SDF)을 만들어 오목한
+    형상 그대로 충돌시킨다. 분해(convex decomposition)가 필요 없고 구멍/홈이 살아 있다.
+
+  어느 쪽이 쓰이나:
+  - 95_mujoco_teleop.py 는 이 파일이 있으면 이걸 쓰고, 없으면 objects.xml 을 쓴다.
+  - rby1-sim 컨테이너(model_v1.2.xml)는 항상 objects.xml 을 include 한다. 컨테이너 안의
+    앱이 sdf 플러그인을 로드하는지 확인되지 않았으므로 건드리지 않았다.
+  - 두 파일의 위치/자세 값은 같아야 한다. 한쪽만 고치면 로컬과 컨테이너가 어긋난다.
+
+  비용 (실측, 이 PC):
+  - 모델 빌드가 약 80초 걸린다 (SDF 를 굽는 시간, 실행할 때마다). objects.xml 은 1초 미만.
+  - 물리 속도는 실시간의 6.5배 -> 1.9배로 떨어진다. 뷰어를 켜도 실시간은 유지된다.
+  - 케이스 STL 은 비매니폴드 엣지가 9604 개라 "mesh is not watertight" 경고가 뜬다.
+    sdflib 가 그대로 진행하고 동작도 정상이지만, 얇은 벽 근처에서 부호가 틀릴 여지는 있다.
+  빌드 시간이 거슬리면 이 파일 이름을 바꾸면(또는 지우면) 바로 objects.xml 로 돌아간다.
+-->
+<mujoco>
+  <extension>
+    <!-- 플러그인은 mujoco 패키지에 같이 들어 있다 (mujoco/plugin/libsdf.so).
+         instance 하나당 메시 하나. 해상도 옵션은 없고 aabb 만 받는다. -->
+    <plugin plugin="mujoco.sdf.sdflib">
+      <instance name="lline_case_sdf"/>
+      <instance name="lline_fuse_sdf"/>
+    </plugin>
+  </extension>
+
+  <asset>
+    <!-- case: m 단위, 원점이 bbox 중심 (x±0.096, y±0.130, z±0.0289), 긴 변이 y.
+         fuse: mm 단위, 원점이 중심, 73.8 x 19.05 x 9.9 mm -->
+    <mesh name="lline_case" file="custom/meshes/lline-lower-case.stl" scale="1 1 1"/>
+    <mesh name="lline_fuse" file="custom/meshes/lline-fuse.stl" scale="0.001 0.001 0.001"/>
+  </asset>
+
+  <worldbody>
+    <!-- 테이블: objects.xml 과 동일. 상판 윗면 z=0.6, 앞 모서리 x=0.33,
+         앞다리는 중심에서 ±0.15 (낮춘 허리의 무릎을 피한다 — objects.xml 주석 참고) -->
+    <body name="table" pos="0.58 0 0">
+      <geom name="table_top" type="box" size="0.25 0.35 0.015" pos="0 0 0.585"
+            rgba="0.55 0.38 0.22 1" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="table_leg_fl" type="box" size="0.02 0.02 0.285" pos=" 0.15  0.32 0.285" rgba="0.3 0.3 0.3 1" contype="1" conaffinity="1"/>
+      <geom name="table_leg_fr" type="box" size="0.02 0.02 0.285" pos=" 0.15 -0.32 0.285" rgba="0.3 0.3 0.3 1" contype="1" conaffinity="1"/>
+      <geom name="table_leg_bl" type="box" size="0.02 0.02 0.285" pos="-0.15  0.32 0.285" rgba="0.3 0.3 0.3 1" contype="1" conaffinity="1"/>
+      <geom name="table_leg_br" type="box" size="0.02 0.02 0.285" pos="-0.15 -0.32 0.285" rgba="0.3 0.3 0.3 1" contype="1" conaffinity="1"/>
+    </body>
+
+    <!-- [고정] 로워 케이스. SDF 라 안쪽 홈이 실제로 비어 있다: 퓨즈를 떨어뜨리면
+         자리에 따라 z 0.615~0.647 까지 내려앉는다 (볼록껍질이면 0.663 에서 멈춘다). -->
+    <body name="lline_case" pos="0.45 0 0.6289">
+      <geom name="lline_case_geom" type="sdf" mesh="lline_case"
+            rgba="0.25 0.35 0.5 1" mass="0.6"
+            contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001">
+        <plugin instance="lline_case_sdf"/>
+      </geom>
+    </body>
+
+    <!-- [자유] 퓨즈. 눕힌 자세, 폭 19.05 mm 가 x 에 오도록 z축 90° 회전.
+         SDF 라 양 끝 구멍도 충돌에 살아 있다.
+         접촉 파라미터는 objects.xml 과 같은 이유로 둔 값이다:
+           priority="1" 이 없으면 상대 geom 과 평균돼 solref 가 먹지 않고,
+           solref="0.004 1" 로 단단히 잡아야 손가락이 뚫고 닫히지 않는다.
+           질량 0.05 kg 은 실제 퓨즈 무게대이면서 접촉이 물러지지 않는 선이다.
+         나머지 절반은 스크립트 쪽 — 손가락 패드(_FINGER_PAD)와 씬의 impratio="10". -->
+    <body name="lline_fuse" pos="0.40 -0.25 0.6050" quat="0.70710678 0 0 0.70710678">
+      <freejoint name="lline_fuse_free"/>
+      <geom name="lline_fuse_geom" type="sdf" mesh="lline_fuse"
+            rgba="0.9 0.5 0.1 1" mass="0.05"
+            contype="1" conaffinity="1" condim="4" friction="1.5 0.01 0.001"
+            priority="1" solref="0.004 1">
+        <plugin instance="lline_fuse_sdf"/>
+      </geom>
+    </body>
+  </worldbody>
+</mujoco>

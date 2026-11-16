@@ -1,0 +1,1040 @@
+<!--
+  이 파일은 coacd_decompose.py 가 만든 것이다. 직접 고치지 말 것.
+  위치/자세/마찰은 custom/objects.xml 에서 읽어온다 (그쪽이 단일 출처).
+  충돌 geom 만 볼록 조각 여러 개로 바뀌어 있어서, 케이스 홈과 퓨즈 구멍이 살아 있다.
+  95_mujoco_teleop.py 의 기본값이다 (--sdf / --convex 로 다른 파일 강제).
+-->
+<mujoco>
+  <!-- 퓨즈는 구멍까지 살리면서 쥐어지려면 SDF 여야 한다 (굽는 데 약 13초). -->
+  <extension>
+    <plugin plugin="mujoco.sdf.sdflib">
+      <instance name="lline_fuse_sdf"/>
+    </plugin>
+  </extension>
+  <asset>
+    <mesh name="lline_case_vis" file="custom/meshes/lline-lower-case.stl" scale="1 1 1"/>
+    <mesh name="case_000" file="custom/meshes/coacd/case_000.stl" scale="1 1 1"/>
+    <mesh name="case_001" file="custom/meshes/coacd/case_001.stl" scale="1 1 1"/>
+    <mesh name="case_002" file="custom/meshes/coacd/case_002.stl" scale="1 1 1"/>
+    <mesh name="case_003" file="custom/meshes/coacd/case_003.stl" scale="1 1 1"/>
+    <mesh name="case_004" file="custom/meshes/coacd/case_004.stl" scale="1 1 1"/>
+    <mesh name="case_005" file="custom/meshes/coacd/case_005.stl" scale="1 1 1"/>
+    <mesh name="case_006" file="custom/meshes/coacd/case_006.stl" scale="1 1 1"/>
+    <mesh name="case_007" file="custom/meshes/coacd/case_007.stl" scale="1 1 1"/>
+    <mesh name="case_008" file="custom/meshes/coacd/case_008.stl" scale="1 1 1"/>
+    <mesh name="case_009" file="custom/meshes/coacd/case_009.stl" scale="1 1 1"/>
+    <mesh name="case_010" file="custom/meshes/coacd/case_010.stl" scale="1 1 1"/>
+    <mesh name="case_011" file="custom/meshes/coacd/case_011.stl" scale="1 1 1"/>
+    <mesh name="case_012" file="custom/meshes/coacd/case_012.stl" scale="1 1 1"/>
+    <mesh name="case_013" file="custom/meshes/coacd/case_013.stl" scale="1 1 1"/>
+    <mesh name="case_014" file="custom/meshes/coacd/case_014.stl" scale="1 1 1"/>
+    <mesh name="case_015" file="custom/meshes/coacd/case_015.stl" scale="1 1 1"/>
+    <mesh name="case_016" file="custom/meshes/coacd/case_016.stl" scale="1 1 1"/>
+    <mesh name="case_017" file="custom/meshes/coacd/case_017.stl" scale="1 1 1"/>
+    <mesh name="case_018" file="custom/meshes/coacd/case_018.stl" scale="1 1 1"/>
+    <mesh name="case_019" file="custom/meshes/coacd/case_019.stl" scale="1 1 1"/>
+    <mesh name="case_020" file="custom/meshes/coacd/case_020.stl" scale="1 1 1"/>
+    <mesh name="case_021" file="custom/meshes/coacd/case_021.stl" scale="1 1 1"/>
+    <mesh name="case_022" file="custom/meshes/coacd/case_022.stl" scale="1 1 1"/>
+    <mesh name="case_023" file="custom/meshes/coacd/case_023.stl" scale="1 1 1"/>
+    <mesh name="case_024" file="custom/meshes/coacd/case_024.stl" scale="1 1 1"/>
+    <mesh name="case_025" file="custom/meshes/coacd/case_025.stl" scale="1 1 1"/>
+    <mesh name="case_026" file="custom/meshes/coacd/case_026.stl" scale="1 1 1"/>
+    <mesh name="case_027" file="custom/meshes/coacd/case_027.stl" scale="1 1 1"/>
+    <mesh name="case_028" file="custom/meshes/coacd/case_028.stl" scale="1 1 1"/>
+    <mesh name="case_029" file="custom/meshes/coacd/case_029.stl" scale="1 1 1"/>
+    <mesh name="case_030" file="custom/meshes/coacd/case_030.stl" scale="1 1 1"/>
+    <mesh name="case_031" file="custom/meshes/coacd/case_031.stl" scale="1 1 1"/>
+    <mesh name="case_032" file="custom/meshes/coacd/case_032.stl" scale="1 1 1"/>
+    <mesh name="case_033" file="custom/meshes/coacd/case_033.stl" scale="1 1 1"/>
+    <mesh name="case_034" file="custom/meshes/coacd/case_034.stl" scale="1 1 1"/>
+    <mesh name="case_035" file="custom/meshes/coacd/case_035.stl" scale="1 1 1"/>
+    <mesh name="case_036" file="custom/meshes/coacd/case_036.stl" scale="1 1 1"/>
+    <mesh name="case_037" file="custom/meshes/coacd/case_037.stl" scale="1 1 1"/>
+    <mesh name="case_038" file="custom/meshes/coacd/case_038.stl" scale="1 1 1"/>
+    <mesh name="case_039" file="custom/meshes/coacd/case_039.stl" scale="1 1 1"/>
+    <mesh name="case_040" file="custom/meshes/coacd/case_040.stl" scale="1 1 1"/>
+    <mesh name="case_041" file="custom/meshes/coacd/case_041.stl" scale="1 1 1"/>
+    <mesh name="case_042" file="custom/meshes/coacd/case_042.stl" scale="1 1 1"/>
+    <mesh name="case_043" file="custom/meshes/coacd/case_043.stl" scale="1 1 1"/>
+    <mesh name="case_044" file="custom/meshes/coacd/case_044.stl" scale="1 1 1"/>
+    <mesh name="case_045" file="custom/meshes/coacd/case_045.stl" scale="1 1 1"/>
+    <mesh name="case_046" file="custom/meshes/coacd/case_046.stl" scale="1 1 1"/>
+    <mesh name="case_047" file="custom/meshes/coacd/case_047.stl" scale="1 1 1"/>
+    <mesh name="case_048" file="custom/meshes/coacd/case_048.stl" scale="1 1 1"/>
+    <mesh name="case_049" file="custom/meshes/coacd/case_049.stl" scale="1 1 1"/>
+    <mesh name="case_050" file="custom/meshes/coacd/case_050.stl" scale="1 1 1"/>
+    <mesh name="case_051" file="custom/meshes/coacd/case_051.stl" scale="1 1 1"/>
+    <mesh name="case_052" file="custom/meshes/coacd/case_052.stl" scale="1 1 1"/>
+    <mesh name="case_053" file="custom/meshes/coacd/case_053.stl" scale="1 1 1"/>
+    <mesh name="case_054" file="custom/meshes/coacd/case_054.stl" scale="1 1 1"/>
+    <mesh name="case_055" file="custom/meshes/coacd/case_055.stl" scale="1 1 1"/>
+    <mesh name="case_056" file="custom/meshes/coacd/case_056.stl" scale="1 1 1"/>
+    <mesh name="case_057" file="custom/meshes/coacd/case_057.stl" scale="1 1 1"/>
+    <mesh name="case_058" file="custom/meshes/coacd/case_058.stl" scale="1 1 1"/>
+    <mesh name="case_059" file="custom/meshes/coacd/case_059.stl" scale="1 1 1"/>
+    <mesh name="case_060" file="custom/meshes/coacd/case_060.stl" scale="1 1 1"/>
+    <mesh name="case_061" file="custom/meshes/coacd/case_061.stl" scale="1 1 1"/>
+    <mesh name="case_062" file="custom/meshes/coacd/case_062.stl" scale="1 1 1"/>
+    <mesh name="case_063" file="custom/meshes/coacd/case_063.stl" scale="1 1 1"/>
+    <mesh name="case_064" file="custom/meshes/coacd/case_064.stl" scale="1 1 1"/>
+    <mesh name="case_065" file="custom/meshes/coacd/case_065.stl" scale="1 1 1"/>
+    <mesh name="case_066" file="custom/meshes/coacd/case_066.stl" scale="1 1 1"/>
+    <mesh name="case_067" file="custom/meshes/coacd/case_067.stl" scale="1 1 1"/>
+    <mesh name="case_068" file="custom/meshes/coacd/case_068.stl" scale="1 1 1"/>
+    <mesh name="case_069" file="custom/meshes/coacd/case_069.stl" scale="1 1 1"/>
+    <mesh name="case_070" file="custom/meshes/coacd/case_070.stl" scale="1 1 1"/>
+    <mesh name="case_071" file="custom/meshes/coacd/case_071.stl" scale="1 1 1"/>
+    <mesh name="case_072" file="custom/meshes/coacd/case_072.stl" scale="1 1 1"/>
+    <mesh name="case_073" file="custom/meshes/coacd/case_073.stl" scale="1 1 1"/>
+    <mesh name="case_074" file="custom/meshes/coacd/case_074.stl" scale="1 1 1"/>
+    <mesh name="case_075" file="custom/meshes/coacd/case_075.stl" scale="1 1 1"/>
+    <mesh name="case_076" file="custom/meshes/coacd/case_076.stl" scale="1 1 1"/>
+    <mesh name="case_077" file="custom/meshes/coacd/case_077.stl" scale="1 1 1"/>
+    <mesh name="case_078" file="custom/meshes/coacd/case_078.stl" scale="1 1 1"/>
+    <mesh name="case_079" file="custom/meshes/coacd/case_079.stl" scale="1 1 1"/>
+    <mesh name="case_080" file="custom/meshes/coacd/case_080.stl" scale="1 1 1"/>
+    <mesh name="case_081" file="custom/meshes/coacd/case_081.stl" scale="1 1 1"/>
+    <mesh name="case_082" file="custom/meshes/coacd/case_082.stl" scale="1 1 1"/>
+    <mesh name="case_083" file="custom/meshes/coacd/case_083.stl" scale="1 1 1"/>
+    <mesh name="case_084" file="custom/meshes/coacd/case_084.stl" scale="1 1 1"/>
+    <mesh name="case_085" file="custom/meshes/coacd/case_085.stl" scale="1 1 1"/>
+    <mesh name="case_086" file="custom/meshes/coacd/case_086.stl" scale="1 1 1"/>
+    <mesh name="case_087" file="custom/meshes/coacd/case_087.stl" scale="1 1 1"/>
+    <mesh name="case_088" file="custom/meshes/coacd/case_088.stl" scale="1 1 1"/>
+    <mesh name="case_089" file="custom/meshes/coacd/case_089.stl" scale="1 1 1"/>
+    <mesh name="case_090" file="custom/meshes/coacd/case_090.stl" scale="1 1 1"/>
+    <mesh name="case_091" file="custom/meshes/coacd/case_091.stl" scale="1 1 1"/>
+    <mesh name="case_092" file="custom/meshes/coacd/case_092.stl" scale="1 1 1"/>
+    <mesh name="case_093" file="custom/meshes/coacd/case_093.stl" scale="1 1 1"/>
+    <mesh name="case_094" file="custom/meshes/coacd/case_094.stl" scale="1 1 1"/>
+    <mesh name="case_095" file="custom/meshes/coacd/case_095.stl" scale="1 1 1"/>
+    <mesh name="case_096" file="custom/meshes/coacd/case_096.stl" scale="1 1 1"/>
+    <mesh name="case_097" file="custom/meshes/coacd/case_097.stl" scale="1 1 1"/>
+    <mesh name="case_098" file="custom/meshes/coacd/case_098.stl" scale="1 1 1"/>
+    <mesh name="case_099" file="custom/meshes/coacd/case_099.stl" scale="1 1 1"/>
+    <mesh name="case_100" file="custom/meshes/coacd/case_100.stl" scale="1 1 1"/>
+    <mesh name="case_101" file="custom/meshes/coacd/case_101.stl" scale="1 1 1"/>
+    <mesh name="case_102" file="custom/meshes/coacd/case_102.stl" scale="1 1 1"/>
+    <mesh name="case_103" file="custom/meshes/coacd/case_103.stl" scale="1 1 1"/>
+    <mesh name="case_104" file="custom/meshes/coacd/case_104.stl" scale="1 1 1"/>
+    <mesh name="case_105" file="custom/meshes/coacd/case_105.stl" scale="1 1 1"/>
+    <mesh name="case_106" file="custom/meshes/coacd/case_106.stl" scale="1 1 1"/>
+    <mesh name="case_107" file="custom/meshes/coacd/case_107.stl" scale="1 1 1"/>
+    <mesh name="case_108" file="custom/meshes/coacd/case_108.stl" scale="1 1 1"/>
+    <mesh name="case_109" file="custom/meshes/coacd/case_109.stl" scale="1 1 1"/>
+    <mesh name="case_110" file="custom/meshes/coacd/case_110.stl" scale="1 1 1"/>
+    <mesh name="case_111" file="custom/meshes/coacd/case_111.stl" scale="1 1 1"/>
+    <mesh name="case_112" file="custom/meshes/coacd/case_112.stl" scale="1 1 1"/>
+    <mesh name="case_113" file="custom/meshes/coacd/case_113.stl" scale="1 1 1"/>
+    <mesh name="case_114" file="custom/meshes/coacd/case_114.stl" scale="1 1 1"/>
+    <mesh name="case_115" file="custom/meshes/coacd/case_115.stl" scale="1 1 1"/>
+    <mesh name="case_116" file="custom/meshes/coacd/case_116.stl" scale="1 1 1"/>
+    <mesh name="case_117" file="custom/meshes/coacd/case_117.stl" scale="1 1 1"/>
+    <mesh name="case_118" file="custom/meshes/coacd/case_118.stl" scale="1 1 1"/>
+    <mesh name="case_119" file="custom/meshes/coacd/case_119.stl" scale="1 1 1"/>
+    <mesh name="case_120" file="custom/meshes/coacd/case_120.stl" scale="1 1 1"/>
+    <mesh name="case_121" file="custom/meshes/coacd/case_121.stl" scale="1 1 1"/>
+    <mesh name="case_122" file="custom/meshes/coacd/case_122.stl" scale="1 1 1"/>
+    <mesh name="case_123" file="custom/meshes/coacd/case_123.stl" scale="1 1 1"/>
+    <mesh name="case_124" file="custom/meshes/coacd/case_124.stl" scale="1 1 1"/>
+    <mesh name="case_125" file="custom/meshes/coacd/case_125.stl" scale="1 1 1"/>
+    <mesh name="case_126" file="custom/meshes/coacd/case_126.stl" scale="1 1 1"/>
+    <mesh name="case_127" file="custom/meshes/coacd/case_127.stl" scale="1 1 1"/>
+    <mesh name="case_128" file="custom/meshes/coacd/case_128.stl" scale="1 1 1"/>
+    <mesh name="case_129" file="custom/meshes/coacd/case_129.stl" scale="1 1 1"/>
+    <mesh name="case_130" file="custom/meshes/coacd/case_130.stl" scale="1 1 1"/>
+    <mesh name="case_131" file="custom/meshes/coacd/case_131.stl" scale="1 1 1"/>
+    <mesh name="case_132" file="custom/meshes/coacd/case_132.stl" scale="1 1 1"/>
+    <mesh name="case_133" file="custom/meshes/coacd/case_133.stl" scale="1 1 1"/>
+    <mesh name="case_134" file="custom/meshes/coacd/case_134.stl" scale="1 1 1"/>
+    <mesh name="case_135" file="custom/meshes/coacd/case_135.stl" scale="1 1 1"/>
+    <mesh name="case_136" file="custom/meshes/coacd/case_136.stl" scale="1 1 1"/>
+    <mesh name="case_137" file="custom/meshes/coacd/case_137.stl" scale="1 1 1"/>
+    <mesh name="case_138" file="custom/meshes/coacd/case_138.stl" scale="1 1 1"/>
+    <mesh name="case_139" file="custom/meshes/coacd/case_139.stl" scale="1 1 1"/>
+    <mesh name="case_140" file="custom/meshes/coacd/case_140.stl" scale="1 1 1"/>
+    <mesh name="case_141" file="custom/meshes/coacd/case_141.stl" scale="1 1 1"/>
+    <mesh name="case_142" file="custom/meshes/coacd/case_142.stl" scale="1 1 1"/>
+    <mesh name="case_143" file="custom/meshes/coacd/case_143.stl" scale="1 1 1"/>
+    <mesh name="case_144" file="custom/meshes/coacd/case_144.stl" scale="1 1 1"/>
+    <mesh name="case_145" file="custom/meshes/coacd/case_145.stl" scale="1 1 1"/>
+    <mesh name="case_146" file="custom/meshes/coacd/case_146.stl" scale="1 1 1"/>
+    <mesh name="case_147" file="custom/meshes/coacd/case_147.stl" scale="1 1 1"/>
+    <mesh name="case_148" file="custom/meshes/coacd/case_148.stl" scale="1 1 1"/>
+    <mesh name="case_149" file="custom/meshes/coacd/case_149.stl" scale="1 1 1"/>
+    <mesh name="case_150" file="custom/meshes/coacd/case_150.stl" scale="1 1 1"/>
+    <mesh name="case_151" file="custom/meshes/coacd/case_151.stl" scale="1 1 1"/>
+    <mesh name="case_152" file="custom/meshes/coacd/case_152.stl" scale="1 1 1"/>
+    <mesh name="case_153" file="custom/meshes/coacd/case_153.stl" scale="1 1 1"/>
+    <mesh name="case_154" file="custom/meshes/coacd/case_154.stl" scale="1 1 1"/>
+    <mesh name="case_155" file="custom/meshes/coacd/case_155.stl" scale="1 1 1"/>
+    <mesh name="case_156" file="custom/meshes/coacd/case_156.stl" scale="1 1 1"/>
+    <mesh name="case_157" file="custom/meshes/coacd/case_157.stl" scale="1 1 1"/>
+    <mesh name="case_158" file="custom/meshes/coacd/case_158.stl" scale="1 1 1"/>
+    <mesh name="case_159" file="custom/meshes/coacd/case_159.stl" scale="1 1 1"/>
+    <mesh name="case_160" file="custom/meshes/coacd/case_160.stl" scale="1 1 1"/>
+    <mesh name="case_161" file="custom/meshes/coacd/case_161.stl" scale="1 1 1"/>
+    <mesh name="case_162" file="custom/meshes/coacd/case_162.stl" scale="1 1 1"/>
+    <mesh name="case_163" file="custom/meshes/coacd/case_163.stl" scale="1 1 1"/>
+    <mesh name="case_164" file="custom/meshes/coacd/case_164.stl" scale="1 1 1"/>
+    <mesh name="case_165" file="custom/meshes/coacd/case_165.stl" scale="1 1 1"/>
+    <mesh name="case_166" file="custom/meshes/coacd/case_166.stl" scale="1 1 1"/>
+    <mesh name="case_167" file="custom/meshes/coacd/case_167.stl" scale="1 1 1"/>
+    <mesh name="case_168" file="custom/meshes/coacd/case_168.stl" scale="1 1 1"/>
+    <mesh name="case_169" file="custom/meshes/coacd/case_169.stl" scale="1 1 1"/>
+    <mesh name="case_170" file="custom/meshes/coacd/case_170.stl" scale="1 1 1"/>
+    <mesh name="case_171" file="custom/meshes/coacd/case_171.stl" scale="1 1 1"/>
+    <mesh name="case_172" file="custom/meshes/coacd/case_172.stl" scale="1 1 1"/>
+    <mesh name="case_173" file="custom/meshes/coacd/case_173.stl" scale="1 1 1"/>
+    <mesh name="case_174" file="custom/meshes/coacd/case_174.stl" scale="1 1 1"/>
+    <mesh name="case_175" file="custom/meshes/coacd/case_175.stl" scale="1 1 1"/>
+    <mesh name="case_176" file="custom/meshes/coacd/case_176.stl" scale="1 1 1"/>
+    <mesh name="case_177" file="custom/meshes/coacd/case_177.stl" scale="1 1 1"/>
+    <mesh name="case_178" file="custom/meshes/coacd/case_178.stl" scale="1 1 1"/>
+    <mesh name="case_179" file="custom/meshes/coacd/case_179.stl" scale="1 1 1"/>
+    <mesh name="case_180" file="custom/meshes/coacd/case_180.stl" scale="1 1 1"/>
+    <mesh name="case_181" file="custom/meshes/coacd/case_181.stl" scale="1 1 1"/>
+    <mesh name="case_182" file="custom/meshes/coacd/case_182.stl" scale="1 1 1"/>
+    <mesh name="case_183" file="custom/meshes/coacd/case_183.stl" scale="1 1 1"/>
+    <mesh name="case_184" file="custom/meshes/coacd/case_184.stl" scale="1 1 1"/>
+    <mesh name="case_185" file="custom/meshes/coacd/case_185.stl" scale="1 1 1"/>
+    <mesh name="case_186" file="custom/meshes/coacd/case_186.stl" scale="1 1 1"/>
+    <mesh name="case_187" file="custom/meshes/coacd/case_187.stl" scale="1 1 1"/>
+    <mesh name="case_188" file="custom/meshes/coacd/case_188.stl" scale="1 1 1"/>
+    <mesh name="case_189" file="custom/meshes/coacd/case_189.stl" scale="1 1 1"/>
+    <mesh name="case_190" file="custom/meshes/coacd/case_190.stl" scale="1 1 1"/>
+    <mesh name="case_191" file="custom/meshes/coacd/case_191.stl" scale="1 1 1"/>
+    <mesh name="case_192" file="custom/meshes/coacd/case_192.stl" scale="1 1 1"/>
+    <mesh name="case_193" file="custom/meshes/coacd/case_193.stl" scale="1 1 1"/>
+    <mesh name="case_194" file="custom/meshes/coacd/case_194.stl" scale="1 1 1"/>
+    <mesh name="case_195" file="custom/meshes/coacd/case_195.stl" scale="1 1 1"/>
+    <mesh name="case_196" file="custom/meshes/coacd/case_196.stl" scale="1 1 1"/>
+    <mesh name="case_197" file="custom/meshes/coacd/case_197.stl" scale="1 1 1"/>
+    <mesh name="case_198" file="custom/meshes/coacd/case_198.stl" scale="1 1 1"/>
+    <mesh name="case_199" file="custom/meshes/coacd/case_199.stl" scale="1 1 1"/>
+    <mesh name="case_200" file="custom/meshes/coacd/case_200.stl" scale="1 1 1"/>
+    <mesh name="case_201" file="custom/meshes/coacd/case_201.stl" scale="1 1 1"/>
+    <mesh name="case_202" file="custom/meshes/coacd/case_202.stl" scale="1 1 1"/>
+    <mesh name="case_203" file="custom/meshes/coacd/case_203.stl" scale="1 1 1"/>
+    <mesh name="case_204" file="custom/meshes/coacd/case_204.stl" scale="1 1 1"/>
+    <mesh name="case_205" file="custom/meshes/coacd/case_205.stl" scale="1 1 1"/>
+    <mesh name="case_206" file="custom/meshes/coacd/case_206.stl" scale="1 1 1"/>
+    <mesh name="case_207" file="custom/meshes/coacd/case_207.stl" scale="1 1 1"/>
+    <mesh name="case_208" file="custom/meshes/coacd/case_208.stl" scale="1 1 1"/>
+    <mesh name="case_209" file="custom/meshes/coacd/case_209.stl" scale="1 1 1"/>
+    <mesh name="case_210" file="custom/meshes/coacd/case_210.stl" scale="1 1 1"/>
+    <mesh name="case_211" file="custom/meshes/coacd/case_211.stl" scale="1 1 1"/>
+    <mesh name="case_212" file="custom/meshes/coacd/case_212.stl" scale="1 1 1"/>
+    <mesh name="case_213" file="custom/meshes/coacd/case_213.stl" scale="1 1 1"/>
+    <mesh name="case_214" file="custom/meshes/coacd/case_214.stl" scale="1 1 1"/>
+    <mesh name="case_215" file="custom/meshes/coacd/case_215.stl" scale="1 1 1"/>
+    <mesh name="case_216" file="custom/meshes/coacd/case_216.stl" scale="1 1 1"/>
+    <mesh name="case_217" file="custom/meshes/coacd/case_217.stl" scale="1 1 1"/>
+    <mesh name="case_218" file="custom/meshes/coacd/case_218.stl" scale="1 1 1"/>
+    <mesh name="case_219" file="custom/meshes/coacd/case_219.stl" scale="1 1 1"/>
+    <mesh name="case_220" file="custom/meshes/coacd/case_220.stl" scale="1 1 1"/>
+    <mesh name="case_221" file="custom/meshes/coacd/case_221.stl" scale="1 1 1"/>
+    <mesh name="case_222" file="custom/meshes/coacd/case_222.stl" scale="1 1 1"/>
+    <mesh name="case_223" file="custom/meshes/coacd/case_223.stl" scale="1 1 1"/>
+    <mesh name="case_224" file="custom/meshes/coacd/case_224.stl" scale="1 1 1"/>
+    <mesh name="case_225" file="custom/meshes/coacd/case_225.stl" scale="1 1 1"/>
+    <mesh name="case_226" file="custom/meshes/coacd/case_226.stl" scale="1 1 1"/>
+    <mesh name="case_227" file="custom/meshes/coacd/case_227.stl" scale="1 1 1"/>
+    <mesh name="case_228" file="custom/meshes/coacd/case_228.stl" scale="1 1 1"/>
+    <mesh name="case_229" file="custom/meshes/coacd/case_229.stl" scale="1 1 1"/>
+    <mesh name="case_230" file="custom/meshes/coacd/case_230.stl" scale="1 1 1"/>
+    <mesh name="case_231" file="custom/meshes/coacd/case_231.stl" scale="1 1 1"/>
+    <mesh name="case_232" file="custom/meshes/coacd/case_232.stl" scale="1 1 1"/>
+    <mesh name="case_233" file="custom/meshes/coacd/case_233.stl" scale="1 1 1"/>
+    <mesh name="case_234" file="custom/meshes/coacd/case_234.stl" scale="1 1 1"/>
+    <mesh name="case_235" file="custom/meshes/coacd/case_235.stl" scale="1 1 1"/>
+    <mesh name="case_236" file="custom/meshes/coacd/case_236.stl" scale="1 1 1"/>
+    <mesh name="case_237" file="custom/meshes/coacd/case_237.stl" scale="1 1 1"/>
+    <mesh name="case_238" file="custom/meshes/coacd/case_238.stl" scale="1 1 1"/>
+    <mesh name="case_239" file="custom/meshes/coacd/case_239.stl" scale="1 1 1"/>
+    <mesh name="case_240" file="custom/meshes/coacd/case_240.stl" scale="1 1 1"/>
+    <mesh name="case_241" file="custom/meshes/coacd/case_241.stl" scale="1 1 1"/>
+    <mesh name="case_242" file="custom/meshes/coacd/case_242.stl" scale="1 1 1"/>
+    <mesh name="case_243" file="custom/meshes/coacd/case_243.stl" scale="1 1 1"/>
+    <mesh name="case_244" file="custom/meshes/coacd/case_244.stl" scale="1 1 1"/>
+    <mesh name="case_245" file="custom/meshes/coacd/case_245.stl" scale="1 1 1"/>
+    <mesh name="case_246" file="custom/meshes/coacd/case_246.stl" scale="1 1 1"/>
+    <mesh name="case_247" file="custom/meshes/coacd/case_247.stl" scale="1 1 1"/>
+    <mesh name="case_248" file="custom/meshes/coacd/case_248.stl" scale="1 1 1"/>
+    <mesh name="case_249" file="custom/meshes/coacd/case_249.stl" scale="1 1 1"/>
+    <mesh name="case_250" file="custom/meshes/coacd/case_250.stl" scale="1 1 1"/>
+    <mesh name="case_251" file="custom/meshes/coacd/case_251.stl" scale="1 1 1"/>
+    <mesh name="case_252" file="custom/meshes/coacd/case_252.stl" scale="1 1 1"/>
+    <mesh name="case_253" file="custom/meshes/coacd/case_253.stl" scale="1 1 1"/>
+    <mesh name="case_254" file="custom/meshes/coacd/case_254.stl" scale="1 1 1"/>
+    <mesh name="case_255" file="custom/meshes/coacd/case_255.stl" scale="1 1 1"/>
+    <mesh name="case_256" file="custom/meshes/coacd/case_256.stl" scale="1 1 1"/>
+    <mesh name="case_257" file="custom/meshes/coacd/case_257.stl" scale="1 1 1"/>
+    <mesh name="case_258" file="custom/meshes/coacd/case_258.stl" scale="1 1 1"/>
+    <mesh name="case_259" file="custom/meshes/coacd/case_259.stl" scale="1 1 1"/>
+    <mesh name="case_260" file="custom/meshes/coacd/case_260.stl" scale="1 1 1"/>
+    <mesh name="case_261" file="custom/meshes/coacd/case_261.stl" scale="1 1 1"/>
+    <mesh name="case_262" file="custom/meshes/coacd/case_262.stl" scale="1 1 1"/>
+    <mesh name="case_263" file="custom/meshes/coacd/case_263.stl" scale="1 1 1"/>
+    <mesh name="case_264" file="custom/meshes/coacd/case_264.stl" scale="1 1 1"/>
+    <mesh name="case_265" file="custom/meshes/coacd/case_265.stl" scale="1 1 1"/>
+    <mesh name="case_266" file="custom/meshes/coacd/case_266.stl" scale="1 1 1"/>
+    <mesh name="case_267" file="custom/meshes/coacd/case_267.stl" scale="1 1 1"/>
+    <mesh name="case_268" file="custom/meshes/coacd/case_268.stl" scale="1 1 1"/>
+    <mesh name="case_269" file="custom/meshes/coacd/case_269.stl" scale="1 1 1"/>
+    <mesh name="case_270" file="custom/meshes/coacd/case_270.stl" scale="1 1 1"/>
+    <mesh name="case_271" file="custom/meshes/coacd/case_271.stl" scale="1 1 1"/>
+    <mesh name="case_272" file="custom/meshes/coacd/case_272.stl" scale="1 1 1"/>
+    <mesh name="case_273" file="custom/meshes/coacd/case_273.stl" scale="1 1 1"/>
+    <mesh name="case_274" file="custom/meshes/coacd/case_274.stl" scale="1 1 1"/>
+    <mesh name="case_275" file="custom/meshes/coacd/case_275.stl" scale="1 1 1"/>
+    <mesh name="case_276" file="custom/meshes/coacd/case_276.stl" scale="1 1 1"/>
+    <mesh name="case_277" file="custom/meshes/coacd/case_277.stl" scale="1 1 1"/>
+    <mesh name="case_278" file="custom/meshes/coacd/case_278.stl" scale="1 1 1"/>
+    <mesh name="case_279" file="custom/meshes/coacd/case_279.stl" scale="1 1 1"/>
+    <mesh name="case_280" file="custom/meshes/coacd/case_280.stl" scale="1 1 1"/>
+    <mesh name="case_281" file="custom/meshes/coacd/case_281.stl" scale="1 1 1"/>
+    <mesh name="case_282" file="custom/meshes/coacd/case_282.stl" scale="1 1 1"/>
+    <mesh name="case_283" file="custom/meshes/coacd/case_283.stl" scale="1 1 1"/>
+    <mesh name="case_284" file="custom/meshes/coacd/case_284.stl" scale="1 1 1"/>
+    <mesh name="case_285" file="custom/meshes/coacd/case_285.stl" scale="1 1 1"/>
+    <mesh name="case_286" file="custom/meshes/coacd/case_286.stl" scale="1 1 1"/>
+    <mesh name="case_287" file="custom/meshes/coacd/case_287.stl" scale="1 1 1"/>
+    <mesh name="case_288" file="custom/meshes/coacd/case_288.stl" scale="1 1 1"/>
+    <mesh name="case_289" file="custom/meshes/coacd/case_289.stl" scale="1 1 1"/>
+    <mesh name="case_290" file="custom/meshes/coacd/case_290.stl" scale="1 1 1"/>
+    <mesh name="case_291" file="custom/meshes/coacd/case_291.stl" scale="1 1 1"/>
+    <mesh name="case_292" file="custom/meshes/coacd/case_292.stl" scale="1 1 1"/>
+    <mesh name="case_293" file="custom/meshes/coacd/case_293.stl" scale="1 1 1"/>
+    <mesh name="case_294" file="custom/meshes/coacd/case_294.stl" scale="1 1 1"/>
+    <mesh name="case_295" file="custom/meshes/coacd/case_295.stl" scale="1 1 1"/>
+    <mesh name="case_296" file="custom/meshes/coacd/case_296.stl" scale="1 1 1"/>
+    <mesh name="case_297" file="custom/meshes/coacd/case_297.stl" scale="1 1 1"/>
+    <mesh name="case_298" file="custom/meshes/coacd/case_298.stl" scale="1 1 1"/>
+    <mesh name="case_299" file="custom/meshes/coacd/case_299.stl" scale="1 1 1"/>
+    <mesh name="case_300" file="custom/meshes/coacd/case_300.stl" scale="1 1 1"/>
+    <mesh name="case_301" file="custom/meshes/coacd/case_301.stl" scale="1 1 1"/>
+    <mesh name="case_302" file="custom/meshes/coacd/case_302.stl" scale="1 1 1"/>
+    <mesh name="case_303" file="custom/meshes/coacd/case_303.stl" scale="1 1 1"/>
+    <mesh name="case_304" file="custom/meshes/coacd/case_304.stl" scale="1 1 1"/>
+    <mesh name="case_305" file="custom/meshes/coacd/case_305.stl" scale="1 1 1"/>
+    <mesh name="case_306" file="custom/meshes/coacd/case_306.stl" scale="1 1 1"/>
+    <mesh name="case_307" file="custom/meshes/coacd/case_307.stl" scale="1 1 1"/>
+    <mesh name="case_308" file="custom/meshes/coacd/case_308.stl" scale="1 1 1"/>
+    <mesh name="case_309" file="custom/meshes/coacd/case_309.stl" scale="1 1 1"/>
+    <mesh name="case_310" file="custom/meshes/coacd/case_310.stl" scale="1 1 1"/>
+    <mesh name="case_311" file="custom/meshes/coacd/case_311.stl" scale="1 1 1"/>
+    <mesh name="case_312" file="custom/meshes/coacd/case_312.stl" scale="1 1 1"/>
+    <mesh name="case_313" file="custom/meshes/coacd/case_313.stl" scale="1 1 1"/>
+    <mesh name="case_314" file="custom/meshes/coacd/case_314.stl" scale="1 1 1"/>
+    <mesh name="case_315" file="custom/meshes/coacd/case_315.stl" scale="1 1 1"/>
+    <mesh name="case_316" file="custom/meshes/coacd/case_316.stl" scale="1 1 1"/>
+    <mesh name="case_317" file="custom/meshes/coacd/case_317.stl" scale="1 1 1"/>
+    <mesh name="case_318" file="custom/meshes/coacd/case_318.stl" scale="1 1 1"/>
+    <mesh name="case_319" file="custom/meshes/coacd/case_319.stl" scale="1 1 1"/>
+    <mesh name="case_320" file="custom/meshes/coacd/case_320.stl" scale="1 1 1"/>
+    <mesh name="case_321" file="custom/meshes/coacd/case_321.stl" scale="1 1 1"/>
+    <mesh name="case_322" file="custom/meshes/coacd/case_322.stl" scale="1 1 1"/>
+    <mesh name="case_323" file="custom/meshes/coacd/case_323.stl" scale="1 1 1"/>
+    <mesh name="case_324" file="custom/meshes/coacd/case_324.stl" scale="1 1 1"/>
+    <mesh name="case_325" file="custom/meshes/coacd/case_325.stl" scale="1 1 1"/>
+    <mesh name="case_326" file="custom/meshes/coacd/case_326.stl" scale="1 1 1"/>
+    <mesh name="case_327" file="custom/meshes/coacd/case_327.stl" scale="1 1 1"/>
+    <mesh name="case_328" file="custom/meshes/coacd/case_328.stl" scale="1 1 1"/>
+    <mesh name="case_329" file="custom/meshes/coacd/case_329.stl" scale="1 1 1"/>
+    <mesh name="case_330" file="custom/meshes/coacd/case_330.stl" scale="1 1 1"/>
+    <mesh name="case_331" file="custom/meshes/coacd/case_331.stl" scale="1 1 1"/>
+    <mesh name="case_332" file="custom/meshes/coacd/case_332.stl" scale="1 1 1"/>
+    <mesh name="case_333" file="custom/meshes/coacd/case_333.stl" scale="1 1 1"/>
+    <mesh name="case_334" file="custom/meshes/coacd/case_334.stl" scale="1 1 1"/>
+    <mesh name="case_335" file="custom/meshes/coacd/case_335.stl" scale="1 1 1"/>
+    <mesh name="case_336" file="custom/meshes/coacd/case_336.stl" scale="1 1 1"/>
+    <mesh name="case_337" file="custom/meshes/coacd/case_337.stl" scale="1 1 1"/>
+    <mesh name="case_338" file="custom/meshes/coacd/case_338.stl" scale="1 1 1"/>
+    <mesh name="case_339" file="custom/meshes/coacd/case_339.stl" scale="1 1 1"/>
+    <mesh name="case_340" file="custom/meshes/coacd/case_340.stl" scale="1 1 1"/>
+    <mesh name="case_341" file="custom/meshes/coacd/case_341.stl" scale="1 1 1"/>
+    <mesh name="case_342" file="custom/meshes/coacd/case_342.stl" scale="1 1 1"/>
+    <mesh name="case_343" file="custom/meshes/coacd/case_343.stl" scale="1 1 1"/>
+    <mesh name="case_344" file="custom/meshes/coacd/case_344.stl" scale="1 1 1"/>
+    <mesh name="case_345" file="custom/meshes/coacd/case_345.stl" scale="1 1 1"/>
+    <mesh name="case_346" file="custom/meshes/coacd/case_346.stl" scale="1 1 1"/>
+    <mesh name="case_347" file="custom/meshes/coacd/case_347.stl" scale="1 1 1"/>
+    <mesh name="case_348" file="custom/meshes/coacd/case_348.stl" scale="1 1 1"/>
+    <mesh name="case_349" file="custom/meshes/coacd/case_349.stl" scale="1 1 1"/>
+    <mesh name="case_350" file="custom/meshes/coacd/case_350.stl" scale="1 1 1"/>
+    <mesh name="case_351" file="custom/meshes/coacd/case_351.stl" scale="1 1 1"/>
+    <mesh name="case_352" file="custom/meshes/coacd/case_352.stl" scale="1 1 1"/>
+    <mesh name="case_353" file="custom/meshes/coacd/case_353.stl" scale="1 1 1"/>
+    <mesh name="case_354" file="custom/meshes/coacd/case_354.stl" scale="1 1 1"/>
+    <mesh name="case_355" file="custom/meshes/coacd/case_355.stl" scale="1 1 1"/>
+    <mesh name="case_356" file="custom/meshes/coacd/case_356.stl" scale="1 1 1"/>
+    <mesh name="case_357" file="custom/meshes/coacd/case_357.stl" scale="1 1 1"/>
+    <mesh name="case_358" file="custom/meshes/coacd/case_358.stl" scale="1 1 1"/>
+    <mesh name="case_359" file="custom/meshes/coacd/case_359.stl" scale="1 1 1"/>
+    <mesh name="case_360" file="custom/meshes/coacd/case_360.stl" scale="1 1 1"/>
+    <mesh name="case_361" file="custom/meshes/coacd/case_361.stl" scale="1 1 1"/>
+    <mesh name="case_362" file="custom/meshes/coacd/case_362.stl" scale="1 1 1"/>
+    <mesh name="case_363" file="custom/meshes/coacd/case_363.stl" scale="1 1 1"/>
+    <mesh name="case_364" file="custom/meshes/coacd/case_364.stl" scale="1 1 1"/>
+    <mesh name="case_365" file="custom/meshes/coacd/case_365.stl" scale="1 1 1"/>
+    <mesh name="case_366" file="custom/meshes/coacd/case_366.stl" scale="1 1 1"/>
+    <mesh name="case_367" file="custom/meshes/coacd/case_367.stl" scale="1 1 1"/>
+    <mesh name="case_368" file="custom/meshes/coacd/case_368.stl" scale="1 1 1"/>
+    <mesh name="case_369" file="custom/meshes/coacd/case_369.stl" scale="1 1 1"/>
+    <mesh name="case_370" file="custom/meshes/coacd/case_370.stl" scale="1 1 1"/>
+    <mesh name="case_371" file="custom/meshes/coacd/case_371.stl" scale="1 1 1"/>
+    <mesh name="case_372" file="custom/meshes/coacd/case_372.stl" scale="1 1 1"/>
+    <mesh name="case_373" file="custom/meshes/coacd/case_373.stl" scale="1 1 1"/>
+    <mesh name="case_374" file="custom/meshes/coacd/case_374.stl" scale="1 1 1"/>
+    <mesh name="case_375" file="custom/meshes/coacd/case_375.stl" scale="1 1 1"/>
+    <mesh name="case_376" file="custom/meshes/coacd/case_376.stl" scale="1 1 1"/>
+    <mesh name="case_377" file="custom/meshes/coacd/case_377.stl" scale="1 1 1"/>
+    <mesh name="case_378" file="custom/meshes/coacd/case_378.stl" scale="1 1 1"/>
+    <mesh name="case_379" file="custom/meshes/coacd/case_379.stl" scale="1 1 1"/>
+    <mesh name="case_380" file="custom/meshes/coacd/case_380.stl" scale="1 1 1"/>
+    <mesh name="case_381" file="custom/meshes/coacd/case_381.stl" scale="1 1 1"/>
+    <mesh name="case_382" file="custom/meshes/coacd/case_382.stl" scale="1 1 1"/>
+    <mesh name="case_383" file="custom/meshes/coacd/case_383.stl" scale="1 1 1"/>
+    <mesh name="case_384" file="custom/meshes/coacd/case_384.stl" scale="1 1 1"/>
+    <mesh name="case_385" file="custom/meshes/coacd/case_385.stl" scale="1 1 1"/>
+    <mesh name="case_386" file="custom/meshes/coacd/case_386.stl" scale="1 1 1"/>
+    <mesh name="case_387" file="custom/meshes/coacd/case_387.stl" scale="1 1 1"/>
+    <mesh name="case_388" file="custom/meshes/coacd/case_388.stl" scale="1 1 1"/>
+    <mesh name="case_389" file="custom/meshes/coacd/case_389.stl" scale="1 1 1"/>
+    <mesh name="case_390" file="custom/meshes/coacd/case_390.stl" scale="1 1 1"/>
+    <mesh name="case_391" file="custom/meshes/coacd/case_391.stl" scale="1 1 1"/>
+    <mesh name="case_392" file="custom/meshes/coacd/case_392.stl" scale="1 1 1"/>
+    <mesh name="case_393" file="custom/meshes/coacd/case_393.stl" scale="1 1 1"/>
+    <mesh name="case_394" file="custom/meshes/coacd/case_394.stl" scale="1 1 1"/>
+    <mesh name="case_395" file="custom/meshes/coacd/case_395.stl" scale="1 1 1"/>
+    <mesh name="case_396" file="custom/meshes/coacd/case_396.stl" scale="1 1 1"/>
+    <mesh name="case_397" file="custom/meshes/coacd/case_397.stl" scale="1 1 1"/>
+    <mesh name="case_398" file="custom/meshes/coacd/case_398.stl" scale="1 1 1"/>
+    <mesh name="case_399" file="custom/meshes/coacd/case_399.stl" scale="1 1 1"/>
+    <mesh name="case_400" file="custom/meshes/coacd/case_400.stl" scale="1 1 1"/>
+    <mesh name="case_401" file="custom/meshes/coacd/case_401.stl" scale="1 1 1"/>
+    <mesh name="case_402" file="custom/meshes/coacd/case_402.stl" scale="1 1 1"/>
+    <mesh name="case_403" file="custom/meshes/coacd/case_403.stl" scale="1 1 1"/>
+    <mesh name="case_404" file="custom/meshes/coacd/case_404.stl" scale="1 1 1"/>
+    <mesh name="case_405" file="custom/meshes/coacd/case_405.stl" scale="1 1 1"/>
+    <mesh name="case_406" file="custom/meshes/coacd/case_406.stl" scale="1 1 1"/>
+    <mesh name="case_407" file="custom/meshes/coacd/case_407.stl" scale="1 1 1"/>
+    <mesh name="case_408" file="custom/meshes/coacd/case_408.stl" scale="1 1 1"/>
+    <mesh name="case_409" file="custom/meshes/coacd/case_409.stl" scale="1 1 1"/>
+    <mesh name="case_410" file="custom/meshes/coacd/case_410.stl" scale="1 1 1"/>
+    <mesh name="case_411" file="custom/meshes/coacd/case_411.stl" scale="1 1 1"/>
+    <mesh name="case_412" file="custom/meshes/coacd/case_412.stl" scale="1 1 1"/>
+    <mesh name="case_413" file="custom/meshes/coacd/case_413.stl" scale="1 1 1"/>
+    <mesh name="case_414" file="custom/meshes/coacd/case_414.stl" scale="1 1 1"/>
+    <mesh name="case_415" file="custom/meshes/coacd/case_415.stl" scale="1 1 1"/>
+    <mesh name="case_416" file="custom/meshes/coacd/case_416.stl" scale="1 1 1"/>
+    <mesh name="case_417" file="custom/meshes/coacd/case_417.stl" scale="1 1 1"/>
+    <mesh name="case_418" file="custom/meshes/coacd/case_418.stl" scale="1 1 1"/>
+    <mesh name="case_419" file="custom/meshes/coacd/case_419.stl" scale="1 1 1"/>
+    <mesh name="case_420" file="custom/meshes/coacd/case_420.stl" scale="1 1 1"/>
+    <mesh name="case_421" file="custom/meshes/coacd/case_421.stl" scale="1 1 1"/>
+    <mesh name="case_422" file="custom/meshes/coacd/case_422.stl" scale="1 1 1"/>
+    <mesh name="case_423" file="custom/meshes/coacd/case_423.stl" scale="1 1 1"/>
+    <mesh name="case_424" file="custom/meshes/coacd/case_424.stl" scale="1 1 1"/>
+    <mesh name="case_425" file="custom/meshes/coacd/case_425.stl" scale="1 1 1"/>
+    <mesh name="case_426" file="custom/meshes/coacd/case_426.stl" scale="1 1 1"/>
+    <mesh name="case_427" file="custom/meshes/coacd/case_427.stl" scale="1 1 1"/>
+    <mesh name="case_428" file="custom/meshes/coacd/case_428.stl" scale="1 1 1"/>
+    <mesh name="case_429" file="custom/meshes/coacd/case_429.stl" scale="1 1 1"/>
+    <mesh name="case_430" file="custom/meshes/coacd/case_430.stl" scale="1 1 1"/>
+    <mesh name="case_431" file="custom/meshes/coacd/case_431.stl" scale="1 1 1"/>
+    <mesh name="case_432" file="custom/meshes/coacd/case_432.stl" scale="1 1 1"/>
+    <mesh name="case_433" file="custom/meshes/coacd/case_433.stl" scale="1 1 1"/>
+    <mesh name="case_434" file="custom/meshes/coacd/case_434.stl" scale="1 1 1"/>
+    <mesh name="case_435" file="custom/meshes/coacd/case_435.stl" scale="1 1 1"/>
+    <mesh name="case_436" file="custom/meshes/coacd/case_436.stl" scale="1 1 1"/>
+    <mesh name="case_437" file="custom/meshes/coacd/case_437.stl" scale="1 1 1"/>
+    <mesh name="case_438" file="custom/meshes/coacd/case_438.stl" scale="1 1 1"/>
+    <mesh name="case_439" file="custom/meshes/coacd/case_439.stl" scale="1 1 1"/>
+    <mesh name="case_440" file="custom/meshes/coacd/case_440.stl" scale="1 1 1"/>
+    <mesh name="case_441" file="custom/meshes/coacd/case_441.stl" scale="1 1 1"/>
+    <mesh name="case_442" file="custom/meshes/coacd/case_442.stl" scale="1 1 1"/>
+    <mesh name="case_443" file="custom/meshes/coacd/case_443.stl" scale="1 1 1"/>
+    <mesh name="case_444" file="custom/meshes/coacd/case_444.stl" scale="1 1 1"/>
+    <mesh name="case_445" file="custom/meshes/coacd/case_445.stl" scale="1 1 1"/>
+    <mesh name="case_446" file="custom/meshes/coacd/case_446.stl" scale="1 1 1"/>
+    <mesh name="case_447" file="custom/meshes/coacd/case_447.stl" scale="1 1 1"/>
+    <mesh name="case_448" file="custom/meshes/coacd/case_448.stl" scale="1 1 1"/>
+    <mesh name="case_449" file="custom/meshes/coacd/case_449.stl" scale="1 1 1"/>
+    <mesh name="case_450" file="custom/meshes/coacd/case_450.stl" scale="1 1 1"/>
+    <mesh name="case_451" file="custom/meshes/coacd/case_451.stl" scale="1 1 1"/>
+    <mesh name="case_452" file="custom/meshes/coacd/case_452.stl" scale="1 1 1"/>
+    <mesh name="case_453" file="custom/meshes/coacd/case_453.stl" scale="1 1 1"/>
+    <mesh name="case_454" file="custom/meshes/coacd/case_454.stl" scale="1 1 1"/>
+    <mesh name="case_455" file="custom/meshes/coacd/case_455.stl" scale="1 1 1"/>
+    <mesh name="case_456" file="custom/meshes/coacd/case_456.stl" scale="1 1 1"/>
+    <mesh name="case_457" file="custom/meshes/coacd/case_457.stl" scale="1 1 1"/>
+    <mesh name="case_458" file="custom/meshes/coacd/case_458.stl" scale="1 1 1"/>
+    <mesh name="case_459" file="custom/meshes/coacd/case_459.stl" scale="1 1 1"/>
+    <mesh name="case_460" file="custom/meshes/coacd/case_460.stl" scale="1 1 1"/>
+    <mesh name="case_461" file="custom/meshes/coacd/case_461.stl" scale="1 1 1"/>
+    <mesh name="case_462" file="custom/meshes/coacd/case_462.stl" scale="1 1 1"/>
+    <mesh name="case_463" file="custom/meshes/coacd/case_463.stl" scale="1 1 1"/>
+    <mesh name="case_464" file="custom/meshes/coacd/case_464.stl" scale="1 1 1"/>
+    <mesh name="case_465" file="custom/meshes/coacd/case_465.stl" scale="1 1 1"/>
+    <mesh name="case_466" file="custom/meshes/coacd/case_466.stl" scale="1 1 1"/>
+    <mesh name="case_467" file="custom/meshes/coacd/case_467.stl" scale="1 1 1"/>
+    <mesh name="case_468" file="custom/meshes/coacd/case_468.stl" scale="1 1 1"/>
+    <mesh name="case_469" file="custom/meshes/coacd/case_469.stl" scale="1 1 1"/>
+    <mesh name="case_470" file="custom/meshes/coacd/case_470.stl" scale="1 1 1"/>
+    <mesh name="case_471" file="custom/meshes/coacd/case_471.stl" scale="1 1 1"/>
+    <mesh name="case_472" file="custom/meshes/coacd/case_472.stl" scale="1 1 1"/>
+    <mesh name="case_473" file="custom/meshes/coacd/case_473.stl" scale="1 1 1"/>
+    <mesh name="case_474" file="custom/meshes/coacd/case_474.stl" scale="1 1 1"/>
+    <mesh name="case_475" file="custom/meshes/coacd/case_475.stl" scale="1 1 1"/>
+    <mesh name="case_476" file="custom/meshes/coacd/case_476.stl" scale="1 1 1"/>
+    <mesh name="case_477" file="custom/meshes/coacd/case_477.stl" scale="1 1 1"/>
+    <mesh name="case_478" file="custom/meshes/coacd/case_478.stl" scale="1 1 1"/>
+    <mesh name="case_479" file="custom/meshes/coacd/case_479.stl" scale="1 1 1"/>
+    <mesh name="case_480" file="custom/meshes/coacd/case_480.stl" scale="1 1 1"/>
+    <mesh name="case_481" file="custom/meshes/coacd/case_481.stl" scale="1 1 1"/>
+    <mesh name="case_482" file="custom/meshes/coacd/case_482.stl" scale="1 1 1"/>
+    <mesh name="case_483" file="custom/meshes/coacd/case_483.stl" scale="1 1 1"/>
+    <mesh name="case_484" file="custom/meshes/coacd/case_484.stl" scale="1 1 1"/>
+    <mesh name="case_485" file="custom/meshes/coacd/case_485.stl" scale="1 1 1"/>
+    <mesh name="case_486" file="custom/meshes/coacd/case_486.stl" scale="1 1 1"/>
+    <mesh name="case_487" file="custom/meshes/coacd/case_487.stl" scale="1 1 1"/>
+    <mesh name="case_488" file="custom/meshes/coacd/case_488.stl" scale="1 1 1"/>
+    <mesh name="case_489" file="custom/meshes/coacd/case_489.stl" scale="1 1 1"/>
+    <mesh name="case_490" file="custom/meshes/coacd/case_490.stl" scale="1 1 1"/>
+    <mesh name="case_491" file="custom/meshes/coacd/case_491.stl" scale="1 1 1"/>
+    <mesh name="case_492" file="custom/meshes/coacd/case_492.stl" scale="1 1 1"/>
+    <mesh name="case_493" file="custom/meshes/coacd/case_493.stl" scale="1 1 1"/>
+    <mesh name="case_494" file="custom/meshes/coacd/case_494.stl" scale="1 1 1"/>
+    <mesh name="case_495" file="custom/meshes/coacd/case_495.stl" scale="1 1 1"/>
+    <mesh name="case_496" file="custom/meshes/coacd/case_496.stl" scale="1 1 1"/>
+    <mesh name="case_497" file="custom/meshes/coacd/case_497.stl" scale="1 1 1"/>
+    <mesh name="lline_fuse_vis" file="custom/meshes/lline-fuse.stl" scale="0.001 0.001 0.001"/>
+  </asset>
+
+  <worldbody>
+    <body name="table" pos="0.58 0 0">
+      <geom name="table_top" type="box" size="0.25 0.35 0.015" pos="0 0 0.585" rgba="0.55 0.38 0.22 1" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="table_leg_fl" type="box" size="0.02 0.02 0.285" pos=" 0.15  0.32 0.285" rgba="0.3 0.3 0.3 1" contype="1" conaffinity="1"/>
+      <geom name="table_leg_fr" type="box" size="0.02 0.02 0.285" pos=" 0.15 -0.32 0.285" rgba="0.3 0.3 0.3 1" contype="1" conaffinity="1"/>
+      <geom name="table_leg_bl" type="box" size="0.02 0.02 0.285" pos="-0.15  0.32 0.285" rgba="0.3 0.3 0.3 1" contype="1" conaffinity="1"/>
+      <geom name="table_leg_br" type="box" size="0.02 0.02 0.285" pos="-0.15 -0.32 0.285" rgba="0.3 0.3 0.3 1" contype="1" conaffinity="1"/>
+    </body>
+
+    <body name="lline_case" pos="0.45 0 0.6289">
+      <inertial pos="0 0 0" mass="0.6" diaginertia="0.01 0.01 0.01"/>
+      <geom name="lline_case_visual" type="mesh" mesh="lline_case_vis" mass="0"
+            rgba="0.25 0.35 0.5 1" group="2" contype="0" conaffinity="0"/>
+      <geom name="case_000_col" type="mesh" mesh="case_000" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_001_col" type="mesh" mesh="case_001" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_002_col" type="mesh" mesh="case_002" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_003_col" type="mesh" mesh="case_003" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_004_col" type="mesh" mesh="case_004" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_005_col" type="mesh" mesh="case_005" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_006_col" type="mesh" mesh="case_006" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_007_col" type="mesh" mesh="case_007" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_008_col" type="mesh" mesh="case_008" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_009_col" type="mesh" mesh="case_009" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_010_col" type="mesh" mesh="case_010" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_011_col" type="mesh" mesh="case_011" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_012_col" type="mesh" mesh="case_012" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_013_col" type="mesh" mesh="case_013" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_014_col" type="mesh" mesh="case_014" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_015_col" type="mesh" mesh="case_015" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_016_col" type="mesh" mesh="case_016" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_017_col" type="mesh" mesh="case_017" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_018_col" type="mesh" mesh="case_018" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_019_col" type="mesh" mesh="case_019" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_020_col" type="mesh" mesh="case_020" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_021_col" type="mesh" mesh="case_021" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_022_col" type="mesh" mesh="case_022" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_023_col" type="mesh" mesh="case_023" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_024_col" type="mesh" mesh="case_024" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_025_col" type="mesh" mesh="case_025" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_026_col" type="mesh" mesh="case_026" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_027_col" type="mesh" mesh="case_027" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_028_col" type="mesh" mesh="case_028" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_029_col" type="mesh" mesh="case_029" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_030_col" type="mesh" mesh="case_030" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_031_col" type="mesh" mesh="case_031" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_032_col" type="mesh" mesh="case_032" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_033_col" type="mesh" mesh="case_033" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_034_col" type="mesh" mesh="case_034" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_035_col" type="mesh" mesh="case_035" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_036_col" type="mesh" mesh="case_036" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_037_col" type="mesh" mesh="case_037" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_038_col" type="mesh" mesh="case_038" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_039_col" type="mesh" mesh="case_039" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_040_col" type="mesh" mesh="case_040" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_041_col" type="mesh" mesh="case_041" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_042_col" type="mesh" mesh="case_042" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_043_col" type="mesh" mesh="case_043" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_044_col" type="mesh" mesh="case_044" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_045_col" type="mesh" mesh="case_045" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_046_col" type="mesh" mesh="case_046" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_047_col" type="mesh" mesh="case_047" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_048_col" type="mesh" mesh="case_048" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_049_col" type="mesh" mesh="case_049" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_050_col" type="mesh" mesh="case_050" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_051_col" type="mesh" mesh="case_051" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_052_col" type="mesh" mesh="case_052" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_053_col" type="mesh" mesh="case_053" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_054_col" type="mesh" mesh="case_054" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_055_col" type="mesh" mesh="case_055" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_056_col" type="mesh" mesh="case_056" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_057_col" type="mesh" mesh="case_057" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_058_col" type="mesh" mesh="case_058" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_059_col" type="mesh" mesh="case_059" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_060_col" type="mesh" mesh="case_060" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_061_col" type="mesh" mesh="case_061" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_062_col" type="mesh" mesh="case_062" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_063_col" type="mesh" mesh="case_063" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_064_col" type="mesh" mesh="case_064" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_065_col" type="mesh" mesh="case_065" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_066_col" type="mesh" mesh="case_066" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_067_col" type="mesh" mesh="case_067" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_068_col" type="mesh" mesh="case_068" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_069_col" type="mesh" mesh="case_069" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_070_col" type="mesh" mesh="case_070" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_071_col" type="mesh" mesh="case_071" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_072_col" type="mesh" mesh="case_072" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_073_col" type="mesh" mesh="case_073" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_074_col" type="mesh" mesh="case_074" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_075_col" type="mesh" mesh="case_075" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_076_col" type="mesh" mesh="case_076" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_077_col" type="mesh" mesh="case_077" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_078_col" type="mesh" mesh="case_078" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_079_col" type="mesh" mesh="case_079" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_080_col" type="mesh" mesh="case_080" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_081_col" type="mesh" mesh="case_081" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_082_col" type="mesh" mesh="case_082" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_083_col" type="mesh" mesh="case_083" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_084_col" type="mesh" mesh="case_084" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_085_col" type="mesh" mesh="case_085" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_086_col" type="mesh" mesh="case_086" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_087_col" type="mesh" mesh="case_087" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_088_col" type="mesh" mesh="case_088" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_089_col" type="mesh" mesh="case_089" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_090_col" type="mesh" mesh="case_090" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_091_col" type="mesh" mesh="case_091" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_092_col" type="mesh" mesh="case_092" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_093_col" type="mesh" mesh="case_093" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_094_col" type="mesh" mesh="case_094" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_095_col" type="mesh" mesh="case_095" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_096_col" type="mesh" mesh="case_096" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_097_col" type="mesh" mesh="case_097" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_098_col" type="mesh" mesh="case_098" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_099_col" type="mesh" mesh="case_099" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_100_col" type="mesh" mesh="case_100" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_101_col" type="mesh" mesh="case_101" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_102_col" type="mesh" mesh="case_102" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_103_col" type="mesh" mesh="case_103" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_104_col" type="mesh" mesh="case_104" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_105_col" type="mesh" mesh="case_105" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_106_col" type="mesh" mesh="case_106" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_107_col" type="mesh" mesh="case_107" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_108_col" type="mesh" mesh="case_108" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_109_col" type="mesh" mesh="case_109" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_110_col" type="mesh" mesh="case_110" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_111_col" type="mesh" mesh="case_111" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_112_col" type="mesh" mesh="case_112" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_113_col" type="mesh" mesh="case_113" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_114_col" type="mesh" mesh="case_114" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_115_col" type="mesh" mesh="case_115" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_116_col" type="mesh" mesh="case_116" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_117_col" type="mesh" mesh="case_117" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_118_col" type="mesh" mesh="case_118" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_119_col" type="mesh" mesh="case_119" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_120_col" type="mesh" mesh="case_120" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_121_col" type="mesh" mesh="case_121" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_122_col" type="mesh" mesh="case_122" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_123_col" type="mesh" mesh="case_123" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_124_col" type="mesh" mesh="case_124" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_125_col" type="mesh" mesh="case_125" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_126_col" type="mesh" mesh="case_126" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_127_col" type="mesh" mesh="case_127" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_128_col" type="mesh" mesh="case_128" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_129_col" type="mesh" mesh="case_129" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_130_col" type="mesh" mesh="case_130" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_131_col" type="mesh" mesh="case_131" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_132_col" type="mesh" mesh="case_132" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_133_col" type="mesh" mesh="case_133" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_134_col" type="mesh" mesh="case_134" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_135_col" type="mesh" mesh="case_135" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_136_col" type="mesh" mesh="case_136" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_137_col" type="mesh" mesh="case_137" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_138_col" type="mesh" mesh="case_138" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_139_col" type="mesh" mesh="case_139" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_140_col" type="mesh" mesh="case_140" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_141_col" type="mesh" mesh="case_141" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_142_col" type="mesh" mesh="case_142" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_143_col" type="mesh" mesh="case_143" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_144_col" type="mesh" mesh="case_144" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_145_col" type="mesh" mesh="case_145" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_146_col" type="mesh" mesh="case_146" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_147_col" type="mesh" mesh="case_147" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_148_col" type="mesh" mesh="case_148" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_149_col" type="mesh" mesh="case_149" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_150_col" type="mesh" mesh="case_150" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_151_col" type="mesh" mesh="case_151" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_152_col" type="mesh" mesh="case_152" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_153_col" type="mesh" mesh="case_153" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_154_col" type="mesh" mesh="case_154" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_155_col" type="mesh" mesh="case_155" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_156_col" type="mesh" mesh="case_156" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_157_col" type="mesh" mesh="case_157" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_158_col" type="mesh" mesh="case_158" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_159_col" type="mesh" mesh="case_159" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_160_col" type="mesh" mesh="case_160" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_161_col" type="mesh" mesh="case_161" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_162_col" type="mesh" mesh="case_162" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_163_col" type="mesh" mesh="case_163" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_164_col" type="mesh" mesh="case_164" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_165_col" type="mesh" mesh="case_165" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_166_col" type="mesh" mesh="case_166" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_167_col" type="mesh" mesh="case_167" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_168_col" type="mesh" mesh="case_168" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_169_col" type="mesh" mesh="case_169" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_170_col" type="mesh" mesh="case_170" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_171_col" type="mesh" mesh="case_171" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_172_col" type="mesh" mesh="case_172" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_173_col" type="mesh" mesh="case_173" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_174_col" type="mesh" mesh="case_174" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_175_col" type="mesh" mesh="case_175" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_176_col" type="mesh" mesh="case_176" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_177_col" type="mesh" mesh="case_177" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_178_col" type="mesh" mesh="case_178" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_179_col" type="mesh" mesh="case_179" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_180_col" type="mesh" mesh="case_180" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_181_col" type="mesh" mesh="case_181" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_182_col" type="mesh" mesh="case_182" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_183_col" type="mesh" mesh="case_183" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_184_col" type="mesh" mesh="case_184" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_185_col" type="mesh" mesh="case_185" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_186_col" type="mesh" mesh="case_186" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_187_col" type="mesh" mesh="case_187" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_188_col" type="mesh" mesh="case_188" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_189_col" type="mesh" mesh="case_189" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_190_col" type="mesh" mesh="case_190" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_191_col" type="mesh" mesh="case_191" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_192_col" type="mesh" mesh="case_192" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_193_col" type="mesh" mesh="case_193" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_194_col" type="mesh" mesh="case_194" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_195_col" type="mesh" mesh="case_195" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_196_col" type="mesh" mesh="case_196" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_197_col" type="mesh" mesh="case_197" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_198_col" type="mesh" mesh="case_198" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_199_col" type="mesh" mesh="case_199" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_200_col" type="mesh" mesh="case_200" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_201_col" type="mesh" mesh="case_201" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_202_col" type="mesh" mesh="case_202" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_203_col" type="mesh" mesh="case_203" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_204_col" type="mesh" mesh="case_204" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_205_col" type="mesh" mesh="case_205" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_206_col" type="mesh" mesh="case_206" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_207_col" type="mesh" mesh="case_207" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_208_col" type="mesh" mesh="case_208" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_209_col" type="mesh" mesh="case_209" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_210_col" type="mesh" mesh="case_210" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_211_col" type="mesh" mesh="case_211" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_212_col" type="mesh" mesh="case_212" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_213_col" type="mesh" mesh="case_213" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_214_col" type="mesh" mesh="case_214" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_215_col" type="mesh" mesh="case_215" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_216_col" type="mesh" mesh="case_216" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_217_col" type="mesh" mesh="case_217" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_218_col" type="mesh" mesh="case_218" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_219_col" type="mesh" mesh="case_219" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_220_col" type="mesh" mesh="case_220" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_221_col" type="mesh" mesh="case_221" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_222_col" type="mesh" mesh="case_222" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_223_col" type="mesh" mesh="case_223" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_224_col" type="mesh" mesh="case_224" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_225_col" type="mesh" mesh="case_225" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_226_col" type="mesh" mesh="case_226" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_227_col" type="mesh" mesh="case_227" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_228_col" type="mesh" mesh="case_228" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_229_col" type="mesh" mesh="case_229" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_230_col" type="mesh" mesh="case_230" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_231_col" type="mesh" mesh="case_231" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_232_col" type="mesh" mesh="case_232" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_233_col" type="mesh" mesh="case_233" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_234_col" type="mesh" mesh="case_234" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_235_col" type="mesh" mesh="case_235" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_236_col" type="mesh" mesh="case_236" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_237_col" type="mesh" mesh="case_237" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_238_col" type="mesh" mesh="case_238" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_239_col" type="mesh" mesh="case_239" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_240_col" type="mesh" mesh="case_240" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_241_col" type="mesh" mesh="case_241" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_242_col" type="mesh" mesh="case_242" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_243_col" type="mesh" mesh="case_243" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_244_col" type="mesh" mesh="case_244" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_245_col" type="mesh" mesh="case_245" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_246_col" type="mesh" mesh="case_246" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_247_col" type="mesh" mesh="case_247" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_248_col" type="mesh" mesh="case_248" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_249_col" type="mesh" mesh="case_249" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_250_col" type="mesh" mesh="case_250" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_251_col" type="mesh" mesh="case_251" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_252_col" type="mesh" mesh="case_252" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_253_col" type="mesh" mesh="case_253" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_254_col" type="mesh" mesh="case_254" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_255_col" type="mesh" mesh="case_255" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_256_col" type="mesh" mesh="case_256" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_257_col" type="mesh" mesh="case_257" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_258_col" type="mesh" mesh="case_258" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_259_col" type="mesh" mesh="case_259" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_260_col" type="mesh" mesh="case_260" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_261_col" type="mesh" mesh="case_261" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_262_col" type="mesh" mesh="case_262" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_263_col" type="mesh" mesh="case_263" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_264_col" type="mesh" mesh="case_264" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_265_col" type="mesh" mesh="case_265" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_266_col" type="mesh" mesh="case_266" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_267_col" type="mesh" mesh="case_267" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_268_col" type="mesh" mesh="case_268" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_269_col" type="mesh" mesh="case_269" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_270_col" type="mesh" mesh="case_270" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_271_col" type="mesh" mesh="case_271" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_272_col" type="mesh" mesh="case_272" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_273_col" type="mesh" mesh="case_273" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_274_col" type="mesh" mesh="case_274" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_275_col" type="mesh" mesh="case_275" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_276_col" type="mesh" mesh="case_276" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_277_col" type="mesh" mesh="case_277" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_278_col" type="mesh" mesh="case_278" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_279_col" type="mesh" mesh="case_279" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_280_col" type="mesh" mesh="case_280" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_281_col" type="mesh" mesh="case_281" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_282_col" type="mesh" mesh="case_282" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_283_col" type="mesh" mesh="case_283" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_284_col" type="mesh" mesh="case_284" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_285_col" type="mesh" mesh="case_285" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_286_col" type="mesh" mesh="case_286" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_287_col" type="mesh" mesh="case_287" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_288_col" type="mesh" mesh="case_288" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_289_col" type="mesh" mesh="case_289" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_290_col" type="mesh" mesh="case_290" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_291_col" type="mesh" mesh="case_291" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_292_col" type="mesh" mesh="case_292" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_293_col" type="mesh" mesh="case_293" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_294_col" type="mesh" mesh="case_294" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_295_col" type="mesh" mesh="case_295" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_296_col" type="mesh" mesh="case_296" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_297_col" type="mesh" mesh="case_297" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_298_col" type="mesh" mesh="case_298" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_299_col" type="mesh" mesh="case_299" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_300_col" type="mesh" mesh="case_300" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_301_col" type="mesh" mesh="case_301" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_302_col" type="mesh" mesh="case_302" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_303_col" type="mesh" mesh="case_303" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_304_col" type="mesh" mesh="case_304" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_305_col" type="mesh" mesh="case_305" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_306_col" type="mesh" mesh="case_306" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_307_col" type="mesh" mesh="case_307" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_308_col" type="mesh" mesh="case_308" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_309_col" type="mesh" mesh="case_309" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_310_col" type="mesh" mesh="case_310" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_311_col" type="mesh" mesh="case_311" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_312_col" type="mesh" mesh="case_312" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_313_col" type="mesh" mesh="case_313" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_314_col" type="mesh" mesh="case_314" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_315_col" type="mesh" mesh="case_315" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_316_col" type="mesh" mesh="case_316" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_317_col" type="mesh" mesh="case_317" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_318_col" type="mesh" mesh="case_318" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_319_col" type="mesh" mesh="case_319" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_320_col" type="mesh" mesh="case_320" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_321_col" type="mesh" mesh="case_321" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_322_col" type="mesh" mesh="case_322" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_323_col" type="mesh" mesh="case_323" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_324_col" type="mesh" mesh="case_324" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_325_col" type="mesh" mesh="case_325" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_326_col" type="mesh" mesh="case_326" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_327_col" type="mesh" mesh="case_327" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_328_col" type="mesh" mesh="case_328" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_329_col" type="mesh" mesh="case_329" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_330_col" type="mesh" mesh="case_330" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_331_col" type="mesh" mesh="case_331" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_332_col" type="mesh" mesh="case_332" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_333_col" type="mesh" mesh="case_333" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_334_col" type="mesh" mesh="case_334" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_335_col" type="mesh" mesh="case_335" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_336_col" type="mesh" mesh="case_336" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_337_col" type="mesh" mesh="case_337" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_338_col" type="mesh" mesh="case_338" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_339_col" type="mesh" mesh="case_339" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_340_col" type="mesh" mesh="case_340" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_341_col" type="mesh" mesh="case_341" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_342_col" type="mesh" mesh="case_342" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_343_col" type="mesh" mesh="case_343" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_344_col" type="mesh" mesh="case_344" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_345_col" type="mesh" mesh="case_345" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_346_col" type="mesh" mesh="case_346" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_347_col" type="mesh" mesh="case_347" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_348_col" type="mesh" mesh="case_348" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_349_col" type="mesh" mesh="case_349" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_350_col" type="mesh" mesh="case_350" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_351_col" type="mesh" mesh="case_351" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_352_col" type="mesh" mesh="case_352" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_353_col" type="mesh" mesh="case_353" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_354_col" type="mesh" mesh="case_354" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_355_col" type="mesh" mesh="case_355" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_356_col" type="mesh" mesh="case_356" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_357_col" type="mesh" mesh="case_357" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_358_col" type="mesh" mesh="case_358" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_359_col" type="mesh" mesh="case_359" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_360_col" type="mesh" mesh="case_360" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_361_col" type="mesh" mesh="case_361" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_362_col" type="mesh" mesh="case_362" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_363_col" type="mesh" mesh="case_363" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_364_col" type="mesh" mesh="case_364" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_365_col" type="mesh" mesh="case_365" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_366_col" type="mesh" mesh="case_366" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_367_col" type="mesh" mesh="case_367" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_368_col" type="mesh" mesh="case_368" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_369_col" type="mesh" mesh="case_369" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_370_col" type="mesh" mesh="case_370" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_371_col" type="mesh" mesh="case_371" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_372_col" type="mesh" mesh="case_372" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_373_col" type="mesh" mesh="case_373" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_374_col" type="mesh" mesh="case_374" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_375_col" type="mesh" mesh="case_375" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_376_col" type="mesh" mesh="case_376" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_377_col" type="mesh" mesh="case_377" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_378_col" type="mesh" mesh="case_378" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_379_col" type="mesh" mesh="case_379" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_380_col" type="mesh" mesh="case_380" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_381_col" type="mesh" mesh="case_381" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_382_col" type="mesh" mesh="case_382" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_383_col" type="mesh" mesh="case_383" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_384_col" type="mesh" mesh="case_384" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_385_col" type="mesh" mesh="case_385" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_386_col" type="mesh" mesh="case_386" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_387_col" type="mesh" mesh="case_387" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_388_col" type="mesh" mesh="case_388" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_389_col" type="mesh" mesh="case_389" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_390_col" type="mesh" mesh="case_390" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_391_col" type="mesh" mesh="case_391" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_392_col" type="mesh" mesh="case_392" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_393_col" type="mesh" mesh="case_393" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_394_col" type="mesh" mesh="case_394" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_395_col" type="mesh" mesh="case_395" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_396_col" type="mesh" mesh="case_396" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_397_col" type="mesh" mesh="case_397" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_398_col" type="mesh" mesh="case_398" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_399_col" type="mesh" mesh="case_399" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_400_col" type="mesh" mesh="case_400" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_401_col" type="mesh" mesh="case_401" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_402_col" type="mesh" mesh="case_402" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_403_col" type="mesh" mesh="case_403" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_404_col" type="mesh" mesh="case_404" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_405_col" type="mesh" mesh="case_405" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_406_col" type="mesh" mesh="case_406" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_407_col" type="mesh" mesh="case_407" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_408_col" type="mesh" mesh="case_408" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_409_col" type="mesh" mesh="case_409" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_410_col" type="mesh" mesh="case_410" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_411_col" type="mesh" mesh="case_411" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_412_col" type="mesh" mesh="case_412" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_413_col" type="mesh" mesh="case_413" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_414_col" type="mesh" mesh="case_414" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_415_col" type="mesh" mesh="case_415" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_416_col" type="mesh" mesh="case_416" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_417_col" type="mesh" mesh="case_417" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_418_col" type="mesh" mesh="case_418" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_419_col" type="mesh" mesh="case_419" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_420_col" type="mesh" mesh="case_420" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_421_col" type="mesh" mesh="case_421" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_422_col" type="mesh" mesh="case_422" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_423_col" type="mesh" mesh="case_423" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_424_col" type="mesh" mesh="case_424" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_425_col" type="mesh" mesh="case_425" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_426_col" type="mesh" mesh="case_426" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_427_col" type="mesh" mesh="case_427" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_428_col" type="mesh" mesh="case_428" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_429_col" type="mesh" mesh="case_429" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_430_col" type="mesh" mesh="case_430" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_431_col" type="mesh" mesh="case_431" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_432_col" type="mesh" mesh="case_432" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_433_col" type="mesh" mesh="case_433" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_434_col" type="mesh" mesh="case_434" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_435_col" type="mesh" mesh="case_435" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_436_col" type="mesh" mesh="case_436" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_437_col" type="mesh" mesh="case_437" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_438_col" type="mesh" mesh="case_438" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_439_col" type="mesh" mesh="case_439" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_440_col" type="mesh" mesh="case_440" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_441_col" type="mesh" mesh="case_441" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_442_col" type="mesh" mesh="case_442" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_443_col" type="mesh" mesh="case_443" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_444_col" type="mesh" mesh="case_444" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_445_col" type="mesh" mesh="case_445" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_446_col" type="mesh" mesh="case_446" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_447_col" type="mesh" mesh="case_447" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_448_col" type="mesh" mesh="case_448" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_449_col" type="mesh" mesh="case_449" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_450_col" type="mesh" mesh="case_450" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_451_col" type="mesh" mesh="case_451" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_452_col" type="mesh" mesh="case_452" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_453_col" type="mesh" mesh="case_453" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_454_col" type="mesh" mesh="case_454" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_455_col" type="mesh" mesh="case_455" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_456_col" type="mesh" mesh="case_456" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_457_col" type="mesh" mesh="case_457" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_458_col" type="mesh" mesh="case_458" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_459_col" type="mesh" mesh="case_459" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_460_col" type="mesh" mesh="case_460" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_461_col" type="mesh" mesh="case_461" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_462_col" type="mesh" mesh="case_462" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_463_col" type="mesh" mesh="case_463" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_464_col" type="mesh" mesh="case_464" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_465_col" type="mesh" mesh="case_465" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_466_col" type="mesh" mesh="case_466" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_467_col" type="mesh" mesh="case_467" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_468_col" type="mesh" mesh="case_468" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_469_col" type="mesh" mesh="case_469" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_470_col" type="mesh" mesh="case_470" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_471_col" type="mesh" mesh="case_471" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_472_col" type="mesh" mesh="case_472" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_473_col" type="mesh" mesh="case_473" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_474_col" type="mesh" mesh="case_474" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_475_col" type="mesh" mesh="case_475" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_476_col" type="mesh" mesh="case_476" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_477_col" type="mesh" mesh="case_477" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_478_col" type="mesh" mesh="case_478" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_479_col" type="mesh" mesh="case_479" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_480_col" type="mesh" mesh="case_480" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_481_col" type="mesh" mesh="case_481" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_482_col" type="mesh" mesh="case_482" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_483_col" type="mesh" mesh="case_483" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_484_col" type="mesh" mesh="case_484" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_485_col" type="mesh" mesh="case_485" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_486_col" type="mesh" mesh="case_486" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_487_col" type="mesh" mesh="case_487" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_488_col" type="mesh" mesh="case_488" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_489_col" type="mesh" mesh="case_489" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_490_col" type="mesh" mesh="case_490" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_491_col" type="mesh" mesh="case_491" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_492_col" type="mesh" mesh="case_492" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_493_col" type="mesh" mesh="case_493" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_494_col" type="mesh" mesh="case_494" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_495_col" type="mesh" mesh="case_495" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_496_col" type="mesh" mesh="case_496" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="case_497_col" type="mesh" mesh="case_497" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+    </body>
+
+    <body name="lline_fuse" pos="0.40 -0.25 0.6050" quat="0.70710678 0 0 0.70710678">
+      <freejoint name="lline_fuse_free"/>
+      <inertial pos="0 0 0" mass="0.05" diaginertia="1.92171e-06 2.31031e-05 2.42056e-05"/>
+      <geom name="lline_fuse_geom" type="sdf" mesh="lline_fuse_vis" mass="0"
+            rgba="0.9 0.5 0.1 1" contype="1" conaffinity="1" condim="4" friction="1.5 0.01 0.001" priority="1" solref="0.004 1">
+        <plugin instance="lline_fuse_sdf"/>
+      </geom>
+    </body>
+
+  </worldbody>
+</mujoco>

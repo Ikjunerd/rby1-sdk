@@ -20,6 +20,9 @@ import pygame
 # right stick X is axis 3, not 2.
 # (Pro Controller under hid-nintendo has only four axes and wants 0, 1, 2 here.)
 AX_LX, AX_LY, AX_RX = 0, 1, 3
+# Right stick Y: unused by the arm controls, so 95_mujoco_teleop.py drives the wheels
+# with it. The D-pad's horizontal half (hat 0, x) is free for turning the same way.
+AX_RY = 4
 # Analog triggers, when the pad exposes them (6-axis pads such as Xbox/DS4).
 AX_L2, AX_R2 = 2, 5
 # hid-nintendo reports ZL/ZR as digital buttons instead, with only 4 axes.
@@ -147,6 +150,11 @@ class PadInput:
     grip_toggle: Tuple[str, ...]
     direction: Optional[np.ndarray]
     yaw: Optional[float]
+    # Base driving, unlike the rest: held, not edged. (forward m/s-ish, turn rad/s-ish),
+    # both -1..1, for a caller that drives wheels. Zero when the pad has no such axes.
+    drive: Tuple[float, float] = (0.0, 0.0)
+    # True while A is held. Also an edge in `clear`, so a caller can use either.
+    fine: bool = False
 
     @property
     def idle(self):
@@ -185,6 +193,8 @@ class Gamepad:
             grip_toggle=self._poll_triggers(),
             direction=self._poll_direction(),
             yaw=self._poll_yaw(),
+            drive=self._poll_drive(),
+            fine=bool(button(self.pad, BTN_A)),
         )
 
     def close(self):
@@ -249,6 +259,15 @@ class Gamepad:
         fresh = moving and not self._engaged["move"]
         self._engaged["move"] = moving
         return d / np.linalg.norm(d) if fresh else None
+
+    def _poll_drive(self):
+        """Right stick Y -> forward, D-pad left/right -> turn. Held, so no edge detection.
+
+        Stick up is -1 on the pad, and up should mean forward, hence the sign flip.
+        """
+        forward = -deadzone(axis(self.pad, AX_RY))
+        turn = -float(self.pad.get_hat(HAT_DPAD)[0]) if self.pad.get_numhats() > HAT_DPAD else 0.0
+        return (forward, turn)
 
     def _poll_yaw(self):
         """+1 / -1 for one fresh push of the right stick, or None."""
