@@ -50,6 +50,13 @@ BTN_CAPTURE = 10
 # spoken for: A=0, Back=6, Start=7.
 BTN_START, BTN_BACK, BTN_A = 7, 6, 0
 
+# B: lift the selected hand, shift it a few cm at random in x/y and set it back down.
+BTN_B = 1
+
+# Which button does what for the two episode-side actions. Swapped from the reference
+# (A = clear) at the operator's request: A repositions the hand, B discards.
+BTN_REPOSITION, BTN_CLEAR = BTN_A, BTN_B
+
 # X (held): fine steps. 90_gamepad_teleop.py jogs 1 cm per push by default and
 # 2 mm per push while X is held.
 BTN_X = 2
@@ -161,10 +168,13 @@ class PadInput:
     # Base driving, unlike the rest: held, not edged. (forward m/s-ish, turn rad/s-ish),
     # both -1..1, for a caller that drives wheels. Zero when the pad has no such axes.
     drive: Tuple[float, float] = (0.0, 0.0)
-    # True while A is held. Also an edge in `clear`, so a caller can use either.
+    # True while A is held (fine steps in 95_mujoco_teleop.py).
     fine: bool = False
     # True while X is held (fine steps in 90_gamepad_teleop.py).
     x_held: bool = False
+    # BTN_REPOSITION (A) pressed this cycle: reposition the selected hand(s).
+    # `clear` above is BTN_CLEAR (B).
+    reposition: bool = False
 
     @property
     def idle(self):
@@ -184,7 +194,7 @@ class Gamepad:
         self._read_z = make_z_reader(self.pad)
         self.selected = tuple(selected)
         self._pressed = {"l": 0, "r": 0, "capture": 0, "lt": 0, "rt": 0,
-                         "start": 0, "back": 0, "a": 0}
+                         "start": 0, "back": 0, "clear": 0, "reposition": 0}
         # A push only fires once; the stick has to return to centre to fire again.
         self._engaged = {"move": False, "yaw": False}
 
@@ -199,13 +209,14 @@ class Gamepad:
             capture=self._poll_edge(BTN_CAPTURE, "capture"),
             start=self._poll_edge(BTN_START, "start"),
             back=self._poll_edge(BTN_BACK, "back"),
-            clear=self._poll_edge(BTN_A, "a"),
+            clear=self._poll_edge(BTN_CLEAR, "clear"),
             grip_toggle=self._poll_triggers(),
             direction=self._poll_direction(),
             yaw=self._poll_yaw(),
             drive=self._poll_drive(),
             fine=bool(button(self.pad, BTN_A)),
             x_held=bool(button(self.pad, BTN_X)),
+            reposition=self._poll_edge(BTN_REPOSITION, "reposition"),
         )
 
     def close(self):

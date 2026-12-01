@@ -39,7 +39,9 @@
 #                    (--gripper on real hardware, --fake-gripper to log only)
 #   Start          : begin recording; press again to end the episode and save
 #   Back           : stop recording, discard, return to the ready pose
-#   A              : discard what has been recorded so far
+#   B              : discard what has been recorded so far
+#   A              : lift the selected hand 3 cm, carry it to _REPOSITION_ANCHOR +-3 cm in x/y,
+#                    set it back down (orientation held). Recording is left as it is.
 #   Ctrl+C         : stop
 
 import argparse
@@ -76,6 +78,29 @@ _RESET_WRIST_NOISE_DEG = 10.0
 # ready pose, so the return trip clears the fixtures around the work area.
 _RESET_LIFT = 0.05
 
+# After reaching the ready pose the left hand is slid to a random point within this
+# radius (m) in x/y, z and orientation held, so episodes do not all start at one spot.
+# Uniform over the disc. Moves at _REPOSITION_SPEED.
+_RESET_XY_RADIUS = 0.05
+_RESET_XY_SIDES = ("left",)
+# ...and lowered by this much (m) in the same move: the start height sits this far
+# below the plain ready pose's. Only z; orientation is the ready pose's.
+_RESET_DZ = -0.03
+
+# A: how far the hand is lifted before being shifted, and the x/y noise range (m).
+_REPOSITION_LIFT = 0.03
+_REPOSITION_NOISE = 0.03
+# Speed of the A moves relative to the default Cartesian limits (1.0 = 0.3 m/s, 1.5 s
+# minimum per move). 0.5: half the velocity/acceleration, 3 s minimum per move.
+_REPOSITION_SPEED = 0.5
+# Where A sets the hand down: this pose with x/y jittered by +-_REPOSITION_NOISE, z and
+# orientation exact. Base frame, xyz (m) + quat (x, y, z, w). Set by hand on the real
+# robot 2026-12-01 (left hand over the work area). A side not listed jitters around
+# wherever its hand is at the time.
+_REPOSITION_ANCHOR = {
+    "left": ((0.3578, 0.0675, 0.9865), (-0.0001, 0.0, 0.0199, 0.9998)),
+}
+
 
 def noisy_left_ready():
     """Left ready pose with left_arm_6 at 0 deg plus uniform +-_RESET_WRIST_NOISE_DEG."""
@@ -105,6 +130,18 @@ def main(address, model, power, servo, gripper_mode, collect_args, gripper_host=
 
     jogger = helper.ArmJogger(robot, robot_model)
 
+    def ready_xy_noise():
+        """Slide the recorded hand off the ready spot. Stream must already be cancelled."""
+        if not jogger.shift_xy(_RESET_XY_SIDES, _RESET_XY_RADIUS, _RESET_DZ, speed=_REPOSITION_SPEED):
+            logging.error("Ready xy noise refused -- starting from the plain ready spot.")
+
+    # Collecting: the first episode starts from a randomised spot too, like every reset.
+    # The jog box was centred on the plain ready pose above, so the noise cannot creep it.
+    if collect_args is not None:
+        jogger.cancel()
+        ready_xy_noise()
+        jogger.reopen()
+
     cameras, collector, recording = {}, None, False
     if collect_args is not None:
         cameras = collect.open_cameras(
@@ -114,7 +151,7 @@ def main(address, model, power, servo, gripper_mode, collect_args, gripper_host=
         )
         collector = collect.ArmCollector(robot, robot_model, cameras, gripper, collect_args["dataset"],
                                          sides=collect_args.get("sides", collect.SIDES))
-        logging.info("Recording armed. Start = begin/end episode, Back = discard, A = clear.")
+        logging.info("Recording armed. Start = begin/end episode, Back = discard, B = clear, A = reposition.")
 
     running = [True]
 
@@ -144,6 +181,8 @@ def main(address, model, power, servo, gripper_mode, collect_args, gripper_host=
             gripper.open_full()
         if not helper.move_to_ready(robot, robot_model, fatal=False, left_arm=noisy_left_ready()):
             logging.error("Ready pose refused -- the arms are where you left them.")
+        else:
+            ready_xy_noise()
         jogger.reopen()
 
     logging.info(
@@ -161,6 +200,15 @@ def main(address, model, power, servo, gripper_mode, collect_args, gripper_host=
 
         if pad_input.capture:
             jogger.log_poses()
+
+        if pad_input.reposition:
+            # One-shot moves, so the jog stream has to let go first, as in a reset.
+            jogger.cancel()
+            anchors = {s: helper.pose_to_mat(*p) for s, p in _REPOSITION_ANCHOR.items()}
+            if not jogger.reposition(pad_input.selected, _REPOSITION_LIFT, _REPOSITION_NOISE, anchors,
+                                     speed=_REPOSITION_SPEED):
+                logging.error("Reposition refused -- the hand stopped where it got to.")
+            jogger.reopen()
 
         # Episode control, same meaning as omy_collect_pick.py: the first Start opens an
         # episode and the second closes and writes it.

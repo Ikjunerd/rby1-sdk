@@ -114,6 +114,19 @@ def mat_to_quat(mat):
     return q
 
 
+def pose_to_mat(xyz, quat):
+    """xyz (m) and quaternion (x, y, z, w) -> 4x4 homogeneous transform."""
+    x, y, z, w = np.asarray(quat, float) / np.linalg.norm(quat)
+    t = np.eye(4)
+    t[:3, :3] = [
+        [1 - 2 * (y * y + z * z), 2 * (x * y - z * w), 2 * (x * z + y * w)],
+        [2 * (x * y + z * w), 1 - 2 * (x * x + z * z), 2 * (y * z - x * w)],
+        [2 * (x * z - y * w), 2 * (y * z + x * w), 1 - 2 * (x * x + y * y)],
+    ]
+    t[:3, 3] = xyz
+    return t
+
+
 def rot_x(a):
     c, s = np.cos(a), np.sin(a)
     return np.array([[1.0, 0.0, 0.0], [0.0, c, -s], [0.0, s, c]])
@@ -329,13 +342,100 @@ class ArmJogger:
         Retries for the same reason move_to_ready does -- the cancelled stream takes a
         moment to let go of the arms.
         """
-        state = self.measure()
+        targets = {}
+        for side, (t_meas, _) in self.measure().items():
+            targets[side] = t_meas.copy()
+            targets[side][2, 3] += dz
+        return self.move_to(targets, minimum_time, attempts, settle, what="Lift")
+
+    def reposition(self, sides, lift=0.05, noise=0.03, anchors=None, minimum_time=1.5, attempts=4, settle=0.3,
+                   speed=1.0):
+        """Pick the named hands up and set them down at a jittered spot. True on success.
+
+        Where they go down: anchors[side] (a 4x4 pose) when given -- a fixed spot, so
+        repeated presses scatter around it instead of random-walking away -- else where
+        the hand is now. x/y get a uniform +-noise (m); z and orientation are the anchor's.
+
+        Three one-shot Cartesian moves: straight up by lift (orientation as it is now),
+        across at that height to above the target (turning to the target orientation on
+        the way), then straight down onto it. Up-over-down rather than a diagonal so the
+        hand never drags across whatever it was resting on. The other arm holds where it
+        is. Call after cancel(); reopen() afterwards, as with lift().
+
+        speed scales the motion: 0.5 halves the velocity and acceleration limits and
+        doubles each move's minimum time.
+        """
+        start = self.measure()
+        final, travel_z = {}, {}
+        for side in sides:
+            base = (anchors or {}).get(side)
+            t = (base if base is not None else start[side][0]).copy()
+            o = self.origin[side]
+            # Stay inside the jog box, so a reposition cannot carry a hand somewhere the
+            # stick would then refuse to bring it back from.
+            t[:2, 3] = np.clip(t[:2, 3] + np.random.uniform(-noise, noise, 2),
+                               o["p0"][:2] - BOX[:2], o["p0"][:2] + BOX[:2])
+            final[side] = t
+            # Travel above both the start and the target, so neither end is dragged.
+            travel_z[side] = max(start[side][0][2, 3], t[2, 3]) + lift
+            ref = base if base is not None else start[side][0]
+            logging.info("Reposition %s -> xyz %s (%s %+.1f / %+.1f cm in x / y)", side,
+                         np.round(t[:3, 3], 4), "anchor" if base is not None else "here",
+                         (t[0, 3] - ref[0, 3]) * 100, (t[1, 3] - ref[1, 3]) * 100)
+
+        def targets(stage):
+            out = {}
+            for side, (t0, _) in start.items():
+                if side not in sides:
+                    out[side] = t0.copy()
+                    continue
+                if stage == "lift":
+                    t = t0.copy()
+                elif stage == "shift":
+                    t = final[side].copy()
+                else:
+                    out[side] = final[side].copy()
+                    continue
+                t[2, 3] = travel_z[side]
+                out[side] = t
+            return out
+
+        kw = dict(minimum_time=minimum_time / speed, attempts=attempts, settle=settle, speed=speed)
+        return (self.move_to(targets("lift"), what="Reposition lift", **kw)
+                and self.move_to(targets("shift"), what="Reposition shift", **kw)
+                and self.move_to(targets("lower"), what="Reposition lower", **kw))
+
+    def shift_xy(self, sides, radius, dz=0.0, minimum_time=1.5, attempts=4, settle=0.3, speed=1.0):
+        """Slide the named hands to a random point within radius (m) in x/y. True on success.
+
+        dz (m) also moves them by a fixed amount in z, in the same motion.
+
+        Uniform over the disc (r = R * sqrt(u)), not over r, which would bunch the points
+        at the centre. Orientation is held; the other arm holds where it is. Call
+        after cancel(); reopen() afterwards, as with lift().
+        """
+        start = self.measure()
+        targets = {}
+        for side, (t0, _) in start.items():
+            t = t0.copy()
+            if side in sides:
+                r, a = radius * np.sqrt(np.random.uniform()), np.random.uniform(0, 2 * np.pi)
+                t[:2, 3] += (r * np.cos(a), r * np.sin(a))
+                t[2, 3] += dz
+                logging.info("Ready %s: xy noise %+.1f / %+.1f cm (r %.1f of %.0f cm), z %+.1f cm", side,
+                             r * np.cos(a) * 100, r * np.sin(a) * 100, r * 100, radius * 100, dz * 100)
+            targets[side] = t
+        return self.move_to(targets, minimum_time / speed, attempts, settle, what="Ready xy noise", speed=speed)
+
+    def move_to(self, targets, minimum_time=1.5, attempts=4, settle=0.3, what="Move", speed=1.0):
+        """One-shot Cartesian move of both arms to targets (side -> 4x4). True on success.
+
+        speed scales the velocity and acceleration limits (minimum_time is taken as given).
+        """
         body = rby.BodyComponentBasedCommandBuilder()
-        for side, (t_meas, _) in state.items():
-            target = t_meas.copy()
-            target[2, 3] += dz
+        for side, target in targets.items():
             cmd = rby.CartesianCommandBuilder().add_target(
-                "base", f"ee_{side}", target, LIN_VEL_LIMIT, ANG_VEL_LIMIT, ACC_LIMIT
+                "base", f"ee_{side}", target, LIN_VEL_LIMIT * speed, ANG_VEL_LIMIT * speed, ACC_LIMIT * speed
             ).set_minimum_time(minimum_time)
             if side == "right":
                 body.set_right_arm_command(cmd)
@@ -351,7 +451,7 @@ class ArmJogger:
             ).get()
             if rv.finish_code == rby.RobotCommandFeedback.FinishCode.Ok:
                 return True
-            logging.info("Lift refused (%s), retrying (%d/%d)", rv.finish_code, attempt + 1, attempts)
+            logging.info("%s refused (%s), retrying (%d/%d)", what, rv.finish_code, attempt + 1, attempts)
         return False
 
     def reopen(self):
