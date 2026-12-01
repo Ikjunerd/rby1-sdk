@@ -27,14 +27,15 @@
 #     python 90_gamepad_teleop.py --collect --fake-camera   # sim: synthetic frames
 #
 # Controls (defaults; verify with --probe):
-#   Left stick     : one 2 cm step in x / y per push (re-centre to step again)
-#   D-pad up/down  : one 2 cm step in z per press
+#   Left stick     : one 1 cm step in x / y per push (re-centre to step again)
+#   D-pad up/down  : one 1 cm step in z per press
+#   X (held)       : 2 mm steps instead of 1 cm (fine positioning)
 #   Right stick X  : one wrist-yaw step per push
-#   L button       : control the RIGHT arm
-#   R button       : control the LEFT arm
+#   L button       : control the LEFT arm
+#   R button       : control the RIGHT arm
 #   L + R together : control BOTH arms (hold one down, press the other)
 #   R stick click  : print both arms' joint angles and end effector poses
-#   LT / RT        : toggle the RIGHT / LEFT gripper open<->closed
+#   RT             : toggle the selected arm's gripper open<->closed (both if both selected)
 #                    (--gripper on real hardware, --fake-gripper to log only)
 #   Start          : begin recording; press again to end the episode and save
 #   Back           : stop recording, discard, return to the ready pose
@@ -49,6 +50,8 @@ import signal
 import sys
 import time
 
+import numpy as np
+
 # Resolve the helpers no matter which directory the script is launched from.
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
@@ -61,18 +64,42 @@ logging.basicConfig(level=logging.INFO, format="%(asctime)s - %(levelname)s - %(
 _DEFAULT_ADDRESS = "localhost:50051"
 
 _DT = 0.05          # 20 Hz stream
-_STEP_SIZE = 0.02   # metres per push
+_STEP_SIZE = 0.01         # metres per push (default)
+_FINE_STEP_SIZE = 0.002   # metres per push while X is held
 _YAW_STEP = 0.10    # rad per push
 
+# Each episode reset puts the left wrist's last joint (left_arm_6, the one the right stick
+# turns) at 0 deg plus uniform noise in +-this, so episodes do not all start at one yaw.
+_RESET_WRIST_NOISE_DEG = 10.0
 
-def main(address, model, power, servo, gripper_mode, collect_args):
+# Each episode reset first raises both hands this far (m) straight up, then moves to the
+# ready pose, so the return trip clears the fixtures around the work area.
+_RESET_LIFT = 0.05
+
+
+def noisy_left_ready():
+    """Left ready pose with left_arm_6 at 0 deg plus uniform +-_RESET_WRIST_NOISE_DEG."""
+    left = helper.READY_LEFT_ARM.copy()
+    noise = np.random.uniform(-_RESET_WRIST_NOISE_DEG, _RESET_WRIST_NOISE_DEG)
+    left[6] = np.deg2rad(noise)
+    logging.info("Ready: left_arm_6 = %+.1f deg (0 +- %.0f noise)", noise, _RESET_WRIST_NOISE_DEG)
+    return left
+
+
+def main(address, model, power, servo, gripper_mode, collect_args, gripper_host=None):
     pad = joystick.Gamepad()
-    gripper = helper.open_grippers(fake=gripper_mode == "fake") if gripper_mode else None
+    if gripper_mode == "remote":
+        gripper = helper.open_remote_grippers(gripper_host)
+    elif gripper_mode:
+        gripper = helper.open_grippers(fake=gripper_mode == "fake")
+    else:
+        gripper = None
 
     robot = helper.initialize_robot(address, model, power, servo)
     robot.set_parameter("cartesian_command.cutoff_frequency", "5")
     robot_model = robot.model()
-    helper.move_to_ready(robot, robot_model)
+    # Collecting: the first episode starts from a randomised wrist too, like every reset.
+    helper.move_to_ready(robot, robot_model, left_arm=noisy_left_ready() if collect_args is not None else None)
 
     jogger = helper.ArmJogger(robot, robot_model)
 
@@ -81,8 +108,10 @@ def main(address, model, power, servo, gripper_mode, collect_args):
         cameras = collect.open_cameras(
             collect_args["serials"], fake=collect_args["fake"],
             width=collect_args["width"], height=collect_args["height"], fps=collect_args["fps"],
+            source=collect_args.get("source", "direct"),
         )
-        collector = collect.ArmCollector(robot, robot_model, cameras, gripper, collect_args["dataset"])
+        collector = collect.ArmCollector(robot, robot_model, cameras, gripper, collect_args["dataset"],
+                                         sides=collect_args.get("sides", collect.SIDES))
         logging.info("Recording armed. Start = begin/end episode, Back = discard, A = clear.")
 
     running = [True]
@@ -101,14 +130,22 @@ def main(address, model, power, servo, gripper_mode, collect_args):
         Hand control back, move, then take it again.
         """
         jogger.cancel()
-        if not helper.move_to_ready(robot, robot_model, fatal=False):
+        # Up first, then over: going straight to the ready pose swept the hand through the
+        # fixtures around the work area.
+        logging.info("Reset: lifting both hands %.0f cm", _RESET_LIFT * 100)
+        if not jogger.lift(_RESET_LIFT):
+            logging.error("Lift refused -- not moving to the ready pose; the arms stay where they are.")
+            jogger.reopen()
+            return
+        if not helper.move_to_ready(robot, robot_model, fatal=False, left_arm=noisy_left_ready()):
             logging.error("Ready pose refused -- the arms are where you left them.")
         jogger.reopen()
 
     logging.info(
-        "Teleop active, controlling %s. %.0f cm per push. L / R to switch, L+R for both. Ctrl+C to stop.",
+        "Teleop active, controlling %s. %.0f mm per push (%.0f mm with X held). L / R to switch, L+R for both. Ctrl+C to stop.",
         joystick.selection_name(pad.selected),
-        _STEP_SIZE * 100,
+        _STEP_SIZE * 1000,
+        _FINE_STEP_SIZE * 1000,
     )
 
     while running[0]:
@@ -126,10 +163,13 @@ def main(address, model, power, servo, gripper_mode, collect_args):
             if pad_input.start:
                 if not recording:
                     collector.start()
+                    # Bold red, so it stands out in the scrolling log.
+                    logging.info("\033[1;31m● RECORDING STARTED\033[0m")
                     recording = True
                 else:
                     collector.stop()
                     collector.save()
+                    logging.info("\033[1;32m● EPISODE %d SAVED\033[0m", collector.episode_count)
                     recording = False
                     return_to_ready()
             if pad_input.back:
@@ -154,7 +194,8 @@ def main(address, model, power, servo, gripper_mode, collect_args):
         # holding the GIL, so even Ctrl+C stops working). control_hold_time keeps both arms
         # held meanwhile, and a fault surfaces on the next step.
         if not pad_input.idle:
-            delta = None if pad_input.direction is None else pad_input.direction * _STEP_SIZE
+            step = _FINE_STEP_SIZE if pad_input.x_held else _STEP_SIZE
+            delta = None if pad_input.direction is None else pad_input.direction * step
             yaw = None if pad_input.yaw is None else pad_input.yaw * _YAW_STEP
             if not jogger.step(pad_input.selected, delta, yaw):
                 break
@@ -186,12 +227,12 @@ if __name__ == "__main__":
     parser.add_argument(
         "--gripper",
         action="store_true",
-        help="Drive the grippers from LT/RT. Real robot only, and homes both hands at startup.",
+        help="Drive the grippers from RT. Real robot only, and homes both hands at startup.",
     )
     parser.add_argument(
         "--fake-gripper",
         action="store_true",
-        help="Log LT/RT gripper toggles without touching any bus. For the simulator, which has none.",
+        help="Log RT gripper toggles without touching any bus. For the simulator, which has none.",
     )
     parser.add_argument("--collect", action="store_true", help="Record episodes to --dataset")
     parser.add_argument("--dataset", type=str, default="dataset", help="Dataset root (default: ./dataset)")

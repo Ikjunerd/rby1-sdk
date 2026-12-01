@@ -218,7 +218,73 @@ class DummyCamera:
         return img
 
 
-def open_cameras(serials, fake=False, width=CAM_WIDTH, height=CAM_HEIGHT, fps=CAM_FPS):
+class ServerCamera:
+    """One camera read from rby1kit-camera-server's shared memory, colour only.
+
+    rby1kit-camera-server owns the RealSense devices on this PC, so a direct pipeline
+    fails with "VIDIOC_S_FMT ... Input/output error" while it runs. This attaches to the
+    frames it already publishes instead. Same `latest` contract as RealSenseCamera, and
+    the image is converted to BGR so the dataset format does not change.
+    """
+
+    def __init__(self, name, serial=None, label="camera", poll_s=0.005):
+        self.name = name
+        self.serial = serial or name
+        self.label = label
+        self.width, self.height, self.fps = CAM_WIDTH, CAM_HEIGHT, CAM_FPS
+        self._poll_s = poll_s
+        self._cam = None
+        self._frame = None
+        self._lock = threading.Lock()
+        self._running = False
+        self._thread = None
+
+    def start(self):
+        from rby1kit.devices.cameras import Camera  # installed in the rby1 env
+
+        self._cam = Camera.attach(self.name)
+        first = self._cam.get_frame()
+        self.height, self.width = first.color.shape[:2]
+        helper.logging.info("Camera %s: rby1kit-camera-server '%s' (serial %s), %dx%d",
+                            self.label, self.name, self.serial, self.width, self.height)
+        self._running = True
+        self._thread = threading.Thread(target=self._loop, daemon=True, name=f"cam-{self.label}")
+        self._thread.start()
+
+    def stop(self):
+        self._running = False
+        if self._thread is not None:
+            self._thread.join(timeout=2.0)
+            self._thread = None
+        if self._cam is not None:
+            self._cam.close()
+            self._cam = None
+
+    @property
+    def latest(self):
+        with self._lock:
+            return self._frame if self._frame is not None else (None, None, None)
+
+    def _loop(self):
+        last_t = None
+        while self._running:
+            state = self._cam.try_get_frame()
+            if state is not None and state.t_received != last_t:
+                last_t = state.t_received
+                img = np.ascontiguousarray(state.color[..., ::-1])  # RGB -> BGR
+                # The server stamps frames with its capture time on the monotonic clock;
+                # that is the per-frame id (ms) and, shifted, the wall time of capture.
+                wall = time.time() - (time.monotonic() - state.t_received)
+                with self._lock:
+                    self._frame = (img, state.t_received * 1000.0, wall)
+            time.sleep(self._poll_s)
+
+
+# rby1kit-camera-server publishes each camera under its configs/base.yaml key.
+SERVER_CAMERA_NAME = {"right": "right_wrist", "left": "left_wrist"}
+
+
+def open_cameras(serials, fake=False, width=CAM_WIDTH, height=CAM_HEIGHT, fps=CAM_FPS, source="direct"):
     """Open one camera per side. serials maps side -> serial (or None for any device).
 
     A side missing from serials simply has no camera: its episode is then poses only,
@@ -238,7 +304,12 @@ def open_cameras(serials, fake=False, width=CAM_WIDTH, height=CAM_HEIGHT, fps=CA
                                    side, [s for s, c in cameras.items() if c is opened[key]][0])
             cameras[side] = opened[key]
             continue
-        cam = DummyCamera(width, height, fps, label=side) if fake else RealSenseCamera(serial, width, height, fps, side)
+        if fake:
+            cam = DummyCamera(width, height, fps, label=side)
+        elif source == "server":
+            cam = ServerCamera(SERVER_CAMERA_NAME[side], serial, label=side)
+        else:
+            cam = RealSenseCamera(serial, width, height, fps, side)
         try:
             cam.start()
         except Exception as e:
@@ -263,8 +334,10 @@ class ArmCollector:
 
     def __init__(self, robot, robot_model, cameras, gripper=None, dataset_dir="dataset",
                  collect_interval=COLLECT_INTERVAL, collect_sleep=COLLECT_SLEEP,
-                 dedupe_frames=True):
+                 dedupe_frames=True, sides=SIDES):
         self.robot = robot
+        # Only these arms are sampled and written; the others get no dataset at all.
+        self.sides = tuple(sides)
         self.cameras = cameras
         self.gripper = gripper
         self.dataset_dir = dataset_dir
@@ -276,15 +349,15 @@ class ArmCollector:
         # camera has produced a frame not already recorded, so its rate follows the
         # camera. Set False to keep every tick, as the reference does.
         self.dedupe_frames = dedupe_frames
-        self._last_frame_ts = {s: None for s in SIDES}
+        self._last_frame_ts = {s: None for s in self.sides}
 
         self.dyn = robot.get_dynamics()
         self.dyn_state = self.dyn.make_state(["base", "ee_right", "ee_left"], robot_model.robot_joint_names)
 
-        self.imgs = {s: [] for s in SIDES}
-        self.motions = {s: [] for s in SIDES}
-        self.timestamps = {s: [] for s in SIDES}
-        self.times = {s: [] for s in SIDES}     # (sample, pose, frame_device_ms, frame_wall)
+        self.imgs = {s: [] for s in self.sides}
+        self.motions = {s: [] for s in self.sides}
+        self.timestamps = {s: [] for s in self.sides}
+        self.times = {s: [] for s in self.sides}     # (sample, pose, frame_device_ms, frame_wall)
 
         self.steps = 0
         self.episode_count = 0
@@ -309,17 +382,17 @@ class ArmCollector:
             self._running = False
             self._thread.join(timeout=2.0)
         self._thread = None
-        helper.logging.info("Collection stopped (right %d, left %d samples)",
-                            len(self.motions["right"]), len(self.motions["left"]))
+        helper.logging.info("Collection stopped (%s)",
+                            ", ".join(f"{s} {len(self.motions[s])} samples" for s in self.sides))
 
     def clear(self):
-        for s in SIDES:
+        for s in self.sides:
             self.imgs[s].clear()
             self.motions[s].clear()
             self.timestamps[s].clear()
             self.times[s].clear()
         self.steps = 0
-        self._last_frame_ts = {s: None for s in SIDES}
+        self._last_frame_ts = {s: None for s in self.sides}
         helper.logging.info("Collected data cleared")
 
     # ── sampling ─────────────────────────────────────────────────────────────────────
@@ -346,7 +419,7 @@ class ArmCollector:
         self.dyn_state.set_q(q)
         self.dyn.compute_forward_kinematics(self.dyn_state)
 
-        for side in SIDES:
+        for side in self.sides:
             t = self.dyn.compute_transformation(self.dyn_state, 0, helper.ArmJogger.LINK_OF[side])
             motion = np.hstack((t[:3, 3], helper.mat_to_quat(t[:3, :3]), self._gripper_value(side)))
 
@@ -381,12 +454,12 @@ class ArmCollector:
     # ── saving ───────────────────────────────────────────────────────────────────────
     def save(self):
         """Write one episode per arm. Both arms share a timestamp so they pair up."""
-        if not any(self.motions[s] for s in SIDES):
+        if not any(self.motions[s] for s in self.sides):
             helper.logging.info("No data to save")
             return
 
         ts = datetime.now().strftime("%Y%m%d_%H%M%S")
-        for side in SIDES:
+        for side in self.sides:
             if not self.motions[side]:
                 continue
             out = os.path.join(self.dataset_dir, DATASET_DIRNAME[side])
@@ -411,7 +484,8 @@ class ArmCollector:
                 f.write(f"camera: {camera_desc}\n")
                 f.write("per-robot format: [x, y, z, qx, qy, qz, qw, gripper]\n")
                 f.write(f"gripper: measured encoder, normalised 0 open .. 1 closed"
-                        f"{'' if self.gripper else ' (unavailable, NaN)'}\n")
+                        f"{'' if self.gripper else ' (unavailable, NaN)'}"
+                        f"{'' if getattr(self.gripper, 'open_fraction', None) is None else f' (0 = opened to {self.gripper.open_fraction:.0%} of full stroke)'}\n")
                 if cam is not None:
                     f.write(f"image: {cam.width}x{cam.height}@{cam.fps} bgr8\n")
                     f.write(f"frame dedupe: {self.dedupe_frames}\n")

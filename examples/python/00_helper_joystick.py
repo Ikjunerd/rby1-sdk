@@ -34,8 +34,8 @@ HAT_DPAD = 0
 BTN_DPAD_UP, BTN_DPAD_DOWN = 11, 12
 
 # Arm selection. L / R shoulder buttons -- NOT the ZL / ZR triggers above.
-# The operator sits facing the robot, so their left is the robot's right: L selects the
-# robot's RIGHT arm and R its LEFT. Holding one and pressing the other selects both.
+# The operator stands behind the robot, facing the same way: L selects the robot's LEFT
+# arm and R its RIGHT. Holding one and pressing the other selects both.
 # Xbox 360 pad: LB / RB. (Pro Controller wants 5, 6.)
 BTN_L, BTN_R = 4, 5
 
@@ -49,6 +49,10 @@ BTN_CAPTURE = 10
 # buttons an Xbox 360 pad has spare once arm selection, capture and the triggers are
 # spoken for: A=0, Back=6, Start=7.
 BTN_START, BTN_BACK, BTN_A = 7, 6, 0
+
+# X (held): fine steps. 90_gamepad_teleop.py jogs 1 cm per push by default and
+# 2 mm per push while X is held.
+BTN_X = 2
 
 DEADZONE = 0.15
 
@@ -71,8 +75,12 @@ def open_pad():
     if pygame.joystick.get_count() == 0:
         logging.error("No gamepad found. Check /dev/input/js* and VMware USB passthrough.")
         exit(1)
-    pad = pygame.joystick.Joystick(0)
-    pad.init()
+    # Not simply index 0: a SpaceMouse also registers as a joystick and can enumerate
+    # first. Take the first device that has a D-pad hat (the Xbox pad); fall back to 0.
+    pads = [pygame.joystick.Joystick(i) for i in range(pygame.joystick.get_count())]
+    for p in pads:
+        p.init()
+    pad = next((p for p in pads if p.get_numhats() > 0), pads[0])
     logging.info("Gamepad: %s (%d axes, %d buttons)", pad.get_name(), pad.get_numaxes(), pad.get_numbuttons())
     return pad
 
@@ -155,6 +163,8 @@ class PadInput:
     drive: Tuple[float, float] = (0.0, 0.0)
     # True while A is held. Also an edge in `clear`, so a caller can use either.
     fine: bool = False
+    # True while X is held (fine steps in 90_gamepad_teleop.py).
+    x_held: bool = False
 
     @property
     def idle(self):
@@ -169,7 +179,7 @@ class Gamepad:
     once, on the cycle it was pressed, and stays quiet until released and pressed again.
     """
 
-    def __init__(self, selected=("right",)):
+    def __init__(self, selected=("left",)):  # left: the arm that is recorded
         self.pad = open_pad()
         self._read_z = make_z_reader(self.pad)
         self.selected = tuple(selected)
@@ -195,6 +205,7 @@ class Gamepad:
             yaw=self._poll_yaw(),
             drive=self._poll_drive(),
             fine=bool(button(self.pad, BTN_A)),
+            x_held=bool(button(self.pad, BTN_X)),
         )
 
     def close(self):
@@ -218,9 +229,9 @@ class Gamepad:
             if l_now and r_now:
                 choice = ("right", "left")
             elif l_edge:
-                choice = ("right",)
-            else:
                 choice = ("left",)
+            else:
+                choice = ("right",)
             if choice != self.selected:
                 self.selected = choice
                 changed = True
@@ -233,25 +244,22 @@ class Gamepad:
         return fired
 
     def _poll_triggers(self):
-        """LT / RT, as the sides whose gripper the operator just asked to flip.
+        """RT alone: the sides whose gripper to flip, i.e. the arm(s) selected right now.
 
-        The operator's left trigger drives the robot's right hand, the same crossing as
-        L / R above.
+        One trigger for every hand -- whichever arm L / R picked is the one it opens or
+        closes, and both hands flip when both arms are selected. LT does nothing.
         """
-        toggled = []
-        for side, ax, key in (("right", AX_L2, "lt"), ("left", AX_R2, "rt")):
-            now = axis(self.pad, ax) > TRIGGER_ON
-            if now and not self._pressed[key]:
-                toggled.append(side)
-            self._pressed[key] = now
-        return tuple(toggled)
+        now = axis(self.pad, AX_R2) > TRIGGER_ON
+        fired = now and not self._pressed["rt"]
+        self._pressed["rt"] = now
+        return tuple(self.selected) if fired else ()
 
     def _poll_direction(self):
         """Unit vector for one fresh push, or None."""
         d = np.array(
             [
-                deadzone(axis(self.pad, AX_LY)),   # stick up = -x, i.e. away from the operator
-                deadzone(axis(self.pad, AX_LX)),   # stick left = -y, i.e. the operator's left
+                -deadzone(axis(self.pad, AX_LY)),  # stick up = +x, the robot's forward
+                -deadzone(axis(self.pad, AX_LX)),  # stick left = +y, the robot's left
                 self._read_z(),                    # D-pad up = +z
             ]
         )

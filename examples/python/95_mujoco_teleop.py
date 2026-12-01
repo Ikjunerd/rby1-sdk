@@ -33,7 +33,7 @@
 #   Right stick Y      : drive the base forward / back (held, not stepped)
 #   D-pad left / right : turn the base on the spot
 #   L / R / L+R        : control RIGHT / LEFT / BOTH arms
-#   LT / RT            : toggle the RIGHT / LEFT gripper open<->closed
+#   RT                 : toggle the selected arm's gripper open<->closed
 #   R stick click      : print joint angles, end effector poses and finger gaps
 #   Back               : return both arms to the ready pose
 #   Ctrl+C / close viewer : stop
@@ -579,7 +579,7 @@ def main(args):
         cam_window = CameraWindow(sim.m)
         logging.info("Wrist camera window open (Esc in it closes the window, not the run).")
 
-    logging.info("MuJoCo teleop running (%s). LT/RT toggle grippers.", "demo" if args.demo else "gamepad")
+    logging.info("MuJoCo teleop running (%s). RT toggles the selected gripper.", "demo" if args.demo else "gamepad")
     wall0 = time.perf_counter()
     finished = False
     while running[0] and (viewer is None or viewer.is_running()):

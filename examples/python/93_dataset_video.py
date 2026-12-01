@@ -7,12 +7,18 @@
 # itself -- a gripper value that flips a second after the fingers visibly close, or a
 # pose that moves while the picture does not.
 #
+# Each frame is the camera picture with the logged values burned in, and beside it a
+# plot panel: hand position (cm, relative to the first sample), hand rotation as
+# roll / pitch / yaw (deg, from the quaternion) and the gripper, with a cursor at the
+# current frame.
+#
 # One video per arm. The two arms are not rendered side by side because they do not have
 # the same number of frames: each arm samples at its own camera's rate, so their indices
 # do not correspond.
 #
 # Usage:
-#     python 93_dataset_video.py                              # latest episode, both arms
+#     python 93_dataset_video.py                              # latest episode, left arm
+#     python 93_dataset_video.py --arm both                   # both arms
 #     python 93_dataset_video.py --dataset ~/dataset --arm right
 #     python 93_dataset_video.py --episode 20260820_112712
 #     python 93_dataset_video.py --out /tmp                   # where to write
@@ -22,6 +28,19 @@ import glob
 import os
 
 import numpy as np
+
+try:
+    import imageio_ffmpeg  # bundled ffmpeg with libx264 -- OpenCV here has no H.264 encoder
+except ImportError:
+    imageio_ffmpeg = None
+
+try:
+    import matplotlib
+
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+except ImportError:
+    plt = None
 
 try:
     import cv2
@@ -98,6 +117,65 @@ def draw_overlay(frame, i, total, motion, elapsed):
     return frame
 
 
+def quat_to_rpy_deg(q):
+    """(N, 4) quaternions [qx, qy, qz, qw] -> (N, 3) roll, pitch, yaw in degrees, unwrapped."""
+    qx, qy, qz, qw = q.T
+    roll = np.arctan2(2 * (qw * qx + qy * qz), 1 - 2 * (qx * qx + qy * qy))
+    pitch = np.arcsin(np.clip(2 * (qw * qy - qz * qx), -1, 1))
+    yaw = np.arctan2(2 * (qw * qz + qx * qy), 1 - 2 * (qy * qy + qz * qz))
+    return np.rad2deg(np.unwrap(np.stack([roll, pitch, yaw], 1), axis=0))
+
+
+def make_plot_panel(t, motions, w, h):
+    """Draw the whole episode's curves once. Returns (BGR image, time -> pixel x).
+
+    Rendering a matplotlib figure per frame would take minutes for a long episode; the
+    curves never change, so only the cursor is drawn per frame.
+    """
+    pos = (motions[:, :3] - motions[0, :3]) * 100.0
+    rpy = quat_to_rpy_deg(motions[:, 3:7])
+    grip = motions[:, 7]
+
+    dpi = 100
+    fig, axes = plt.subplots(3, 1, figsize=(w / dpi, h / dpi), dpi=dpi, sharex=True,
+                             gridspec_kw={"height_ratios": [1.2, 1.2, 0.7]})
+    for k, (n, c) in enumerate(zip("xyz", ("tab:red", "tab:green", "tab:blue"))):
+        axes[0].plot(t, pos[:, k], color=c, lw=1.2, label=n)
+    axes[0].set_ylabel("pos Δ [cm]", fontsize=8)
+    for k, (n, c) in enumerate(zip(("roll", "pitch", "yaw"), ("tab:red", "tab:green", "tab:blue"))):
+        axes[1].plot(t, rpy[:, k], color=c, lw=1.2, label=n)
+    axes[1].set_ylabel("rot [deg]", fontsize=8)
+    axes[2].plot(t, grip, color="k", lw=1.2)
+    axes[2].set_ylim(-0.1, 1.1)
+    axes[2].set_yticks([0, 1], ["open", "closed"])
+    axes[2].set_ylabel("gripper", fontsize=8)
+    axes[2].set_xlabel("t [s]", fontsize=8)
+    for ax in axes:
+        ax.grid(alpha=0.3)
+        ax.tick_params(labelsize=7)
+        if ax is not axes[2]:
+            ax.legend(fontsize=7, ncol=3, loc="upper left")
+            lo, hi = ax.get_ylim()
+            if hi - lo < 1.0:  # a still arm: keep the flat lines readable, not zoomed noise
+                mid = (lo + hi) / 2
+                ax.set_ylim(mid - 0.5, mid + 0.5)
+    fig.tight_layout()
+    fig.canvas.draw()
+    img = np.asarray(fig.canvas.buffer_rgba())[..., :3][..., ::-1].copy()
+    fig_h = img.shape[0]
+    to_px = axes[0].transData
+    x0 = to_px.transform((t[0], 0))[0]
+    x1 = to_px.transform((t[-1], 0))[0] if t[-1] > t[0] else x0 + 1
+    y_top = fig_h - axes[0].get_window_extent().y1
+    y_bot = fig_h - axes[2].get_window_extent().y0
+    plt.close(fig)
+
+    def cursor_x(ti):
+        return int(round(x0 + (ti - t[0]) / max(t[-1] - t[0], 1e-9) * (x1 - x0)))
+
+    return img, cursor_x, (int(y_top), int(y_bot))
+
+
 def render(arm, arm_dir, ts, out_dir, fallback_fps):
     imgs, motions, sample_wall = load_episode(arm_dir, ts)
     if imgs is None:
@@ -113,27 +191,55 @@ def render(arm, arm_dir, ts, out_dir, fallback_fps):
 
     fps = playback_fps(sample_wall, fallback_fps)
     h, w = imgs.shape[1:3]
+    t0 = sample_wall[0] if sample_wall is not None and len(sample_wall) else 0.0
+    if sample_wall is not None and len(sample_wall) >= n:
+        t = sample_wall[:n] - t0
+    else:
+        t = np.arange(n) / fps
+
+    panel, cursor_x, (y_top, y_bot) = (make_plot_panel(t, motions[:n], w, h) if plt is not None
+                                       else (None, None, (0, 0)))
+    out_w = w + (panel.shape[1] if panel is not None else 0)
+
     os.makedirs(out_dir, exist_ok=True)
     out_path = os.path.join(out_dir, f"{ARM_DIR[arm]}_{ts}.mp4")
-    writer = cv2.VideoWriter(out_path, cv2.VideoWriter_fourcc(*"mp4v"), fps, (w, h))
-    if not writer.isOpened():
-        print(f"  {arm}: could not open a writer for {out_path}")
-        return None
+    # H.264 through imageio-ffmpeg plays in browsers and any player. OpenCV's own mp4v is
+    # the fallback: it needs no extra package but many players will not open it.
+    if imageio_ffmpeg is not None:
+        codec = "h264"
+        gen = imageio_ffmpeg.write_frames(out_path, (out_w, h), fps=fps, codec="libx264",
+                                          pix_fmt_in="bgr24", pix_fmt_out="yuv420p",
+                                          quality=7, macro_block_size=1)
+        gen.send(None)
+        write = gen.send
+    else:
+        codec = "mp4v"
+        writer = cv2.VideoWriter(out_path, cv2.VideoWriter_fourcc(*"mp4v"), fps, (out_w, h))
+        if not writer.isOpened():
+            print(f"  {arm}: could not open a writer for {out_path}")
+            return None
+        write = writer.write
 
-    t0 = sample_wall[0] if sample_wall is not None and len(sample_wall) else 0.0
     for i in range(n):
-        frame = np.array(imgs[i])       # mmap slice -> writable copy
-        elapsed = (sample_wall[i] - t0) if sample_wall is not None and i < len(sample_wall) else i / fps
-        writer.write(draw_overlay(frame, i, n, motions[i], elapsed))
-    writer.release()
-    print(f"  {arm}: {n} frames, {w}x{h} @ {fps:.1f} fps -> {out_path}")
+        frame = draw_overlay(np.array(imgs[i]), i, n, motions[i], t[i])  # mmap -> writable copy
+        if panel is not None:
+            side = panel.copy()
+            cx = cursor_x(t[i])
+            cv2.line(side, (cx, y_top), (cx, y_bot), (0, 0, 255), 1)
+            frame = np.hstack([frame, side[:h]])
+        write(np.ascontiguousarray(frame))
+    if codec == "h264":
+        gen.close()
+    else:
+        writer.release()
+    print(f"  {arm}: {n} frames, {out_w}x{h} @ {fps:.1f} fps ({codec}) -> {out_path}")
     return out_path
 
 
 def main():
     ap = argparse.ArgumentParser(description="93_dataset_video")
     ap.add_argument("--dataset", type=str, default=os.path.expanduser("~/dataset"))
-    ap.add_argument("--arm", choices=("right", "left", "both"), default="both")
+    ap.add_argument("--arm", choices=("right", "left", "both"), default="left")
     ap.add_argument("--episode", type=str, default=None, help="Episode timestamp (default: the latest)")
     ap.add_argument("--all", action="store_true", help="Render every episode, not just one")
     ap.add_argument("--out", type=str, default=None, help="Output directory (default: alongside the data)")

@@ -164,11 +164,18 @@ def ready_arm(shoulder_deg, elbow_deg):
     return np.array([0.0, q1, 0.0, q3, q4, q5, q6])
 
 
-READY_RIGHT_ARM = ready_arm(-SHOULDER, -ELBOW)
-READY_LEFT_ARM = ready_arm(SHOULDER, -ELBOW)
+# Real robot (model M) start pose, read from the robot on 2026-12-01. The computed
+# ready_arm(-SHOULDER, -ELBOW) pose snagged the right arm on the real setup (joint 13
+# right_arm_3 BIG ERROR), so the ready pose is the measured pose the robot rests in.
+# The torso pose is fixed by the site setup: DO NOT CHANGE IT.
+READY_TORSO = np.deg2rad([0.0, 15.18, -30.31, 35.04, 0.0, 0.0])
+READY_RIGHT_ARM = np.deg2rad([-49.77, -74.62, 44.88, -109.62, -69.86, 69.95, 0.04])
+# Left arm: the measured rest pose re-solved so the gripper points straight down
+# (ee_left z-axis vertical in base; it was 8.8 deg off), same hand position and yaw.
+READY_LEFT_ARM = np.deg2rad([-53.74, 70.59, -47.89, -106.76, 70.81, 79.62, 0.63])
 
 
-def move_to_ready(robot, robot_model, minimum_time=4.0, fatal=True, attempts=4, settle=0.3):
+def move_to_ready(robot, robot_model, minimum_time=4.0, fatal=True, attempts=4, settle=0.3, left_arm=None):
     """Send both arms to the ready pose. True on success.
 
     Retries because a jog stream does not release the arms the instant it is cancelled:
@@ -188,9 +195,9 @@ def move_to_ready(robot, robot_model, minimum_time=4.0, fatal=True, attempts=4, 
         time.sleep(settle)
         if movej(
             robot,
-            torso=None if robot_model.model_name == "UB" else np.deg2rad([0.0, 45.0, -90.0, 45.0, 0.0, 0.0]),
+            torso=None if robot_model.model_name == "UB" else READY_TORSO,
             right_arm=READY_RIGHT_ARM,
-            left_arm=READY_LEFT_ARM,
+            left_arm=READY_LEFT_ARM if left_arm is None else left_arm,
             minimum_time=minimum_time,
         ):
             return True
@@ -312,6 +319,40 @@ class ArmJogger:
 
     def cancel(self):
         self.stream.cancel()
+
+    def lift(self, dz=0.05, minimum_time=1.5, attempts=4, settle=0.3):
+        """Raise both hands straight up by dz (m), orientation held. True on success.
+
+        One-shot Cartesian command, sent after cancel() and before a reset's movej: the
+        joint-space move to the ready pose from wherever the hand ended up swept it
+        through the fixtures around the work area, so it now starts from clear above.
+        Retries for the same reason move_to_ready does -- the cancelled stream takes a
+        moment to let go of the arms.
+        """
+        state = self.measure()
+        body = rby.BodyComponentBasedCommandBuilder()
+        for side, (t_meas, _) in state.items():
+            target = t_meas.copy()
+            target[2, 3] += dz
+            cmd = rby.CartesianCommandBuilder().add_target(
+                "base", f"ee_{side}", target, LIN_VEL_LIMIT, ANG_VEL_LIMIT, ACC_LIMIT
+            ).set_minimum_time(minimum_time)
+            if side == "right":
+                body.set_right_arm_command(cmd)
+            else:
+                body.set_left_arm_command(cmd)
+        for attempt in range(attempts):
+            time.sleep(settle)
+            rv = self.robot.send_command(
+                rby.RobotCommandBuilder().set_command(
+                    rby.ComponentBasedCommandBuilder().set_body_command(body)
+                ),
+                1,
+            ).get()
+            if rv.finish_code == rby.RobotCommandFeedback.FinishCode.Ok:
+                return True
+            logging.info("Lift refused (%s), retrying (%d/%d)", rv.finish_code, attempt + 1, attempts)
+        return False
 
     def reopen(self):
         """Take the arms back after something else has driven them.
@@ -517,10 +558,82 @@ class FakeGripper:
         logging.info("[fake gripper] normalised target right/left = %s", target)
 
 
+# How far RT opens a hand, as a fraction of the full stroke (1.0 = fully open). Fully
+# open swept into the objects around the target, so open is a 30 % opening.
+GRIP_OPEN_FRACTION = 0.3
+
+
+class RemoteGripper:
+    """Grippers driven by rby1kit's gripper server on the UPC, over TCP.
+
+    On the current robot the Dynamixel bus is on the UPC, not this PC, and
+    rby1kit-gripper-server owns it. The server keeps its own homing calibration, so
+    nothing sweeps the fingers at startup. Its scale is inverted relative to this file:
+    there 1.0 = open, here 0 = open .. 1 = closed, so values are flipped at this boundary.
+    Each toggle sends only the hand that changed, so the other hand is never disturbed.
+    """
+
+    def __init__(self, host, port):
+        from rby1kit.robot.gripper import Gripper as _Client  # installed in the rby1 env
+
+        self.client = _Client.connect(host, port)
+        deadline = time.time() + 2.0
+        state = None
+        while state is None and time.time() < deadline:
+            try:
+                state = self.client.get_state()
+            except RuntimeError:
+                time.sleep(0.05)
+        if state is None:
+            raise RuntimeError("gripper server sent no state")
+        if not state.homed:
+            raise RuntimeError("gripper server is not homed")
+        # Start the latch from where the hands actually are.
+        self.open_fraction = GRIP_OPEN_FRACTION
+        half = self.open_fraction / 2
+        self.closed = {"right": state.right < half, "left": state.left < half}
+
+    @property
+    def measured(self):
+        try:
+            s = self.client.get_state()
+        except RuntimeError:
+            return {"right": np.nan, "left": np.nan}
+        if s.age_s() > 1.0:
+            return {"right": np.nan, "left": np.nan}
+        # Normalised to the opening actually used, so a hand at the 30 % open target
+        # still reads 0 (open) and a fully closed one 1, as before. Past the open target
+        # (it was opened wider by something else) clips to 0.
+        return {side: float(np.clip(1.0 - v / self.open_fraction, 0.0, 1.0))
+                for side, v in (("right", s.right), ("left", s.left))}
+
+    def toggle(self, side):
+        self.closed[side] = not self.closed[side]
+        value = 0.0 if self.closed[side] else self.open_fraction
+        self.client.set_target(**{side: value})
+        logging.info("%s gripper %s", side.upper(), "closed" if self.closed[side] else "open")
+
+    def stop(self):
+        # The server holds the last target; disconnecting never opens a hand.
+        self.client.disconnect()
+
+
+def open_remote_grippers(host, port=5001):
+    """Connect to the UPC gripper server, or None so teleop can still run without it."""
+    try:
+        gripper = RemoteGripper(host, port)
+    except Exception as e:
+        logging.error("Gripper server %s:%d unavailable (%s) -- trigger toggles disabled.", host, port, e)
+        return None
+    logging.info("Grippers ready via %s:%d (right %s, left %s). RT toggles the selected arm's hand.",
+                 host, port, *("closed" if gripper.closed[s] else "open" for s in ("right", "left")))
+    return gripper
+
+
 def open_grippers(fake=False):
     """Bring both grippers up, or return None so teleop can still run without them."""
     if fake:
-        logging.info("Fake grippers: LT / RT toggle and log only, nothing moves.")
+        logging.info("Fake grippers: RT toggles and logs only, nothing moves.")
         return FakeGripper()
     try:
         gripper = Gripper()
@@ -531,7 +644,7 @@ def open_grippers(fake=False):
         gripper.homing()
         gripper.apply()
         gripper.start()
-        logging.info("Grippers ready, both open. LT toggles the RIGHT hand, RT the LEFT.")
+        logging.info("Grippers ready, both open. RT toggles the selected arm's hand.")
         return gripper
     except Exception as e:
         # The bus lives on the UPC; in simulation it is simply not there. That is not a
