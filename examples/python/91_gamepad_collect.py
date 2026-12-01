@@ -41,6 +41,9 @@ DATASET = os.path.expanduser("~/dataset")
 NO_CAMERA = "none"
 CAMERA_RIGHT = "409122273407"
 CAMERA_LEFT = "230422271529"
+# Overview camera in front of the robot (D455F), rby1kit configs/base.yaml: front.
+# Its frames are stored in every recorded arm's dataset. NO_CAMERA to skip it.
+CAMERA_FRONT = "338122303338"
 
 # Arms that get a dataset. Only the left arm is recorded (no right-arm images or poses);
 # the right arm can still be jogged. Override with --sides right left.
@@ -66,6 +69,8 @@ def main():
                         help=f"Right gripper camera serial, or '{NO_CAMERA}' for no camera on that arm")
     parser.add_argument("--camera-left", type=str, default=CAMERA_LEFT,
                         help=f"Left gripper camera serial, or '{NO_CAMERA}' for no camera on that arm")
+    parser.add_argument("--camera-front", type=str, default=CAMERA_FRONT,
+                        help=f"Overview camera serial, or '{NO_CAMERA}' for no overview images")
     parser.add_argument("--sides", nargs="+", choices=("right", "left"), default=list(RECORD_SIDES),
                         help=f"Arms to record (default: {' '.join(RECORD_SIDES)})")
     parser.add_argument("--camera-source", choices=("server", "direct"), default=CAMERA_SOURCE,
@@ -96,6 +101,10 @@ def main():
                         "which is bench testing, not training data.", args.camera_right)
     if args.fake_camera:
         serials = {side: None for side in args.sides}
+    if args.camera_front and args.camera_front.lower() != NO_CAMERA:
+        serials[collect.FRONT] = None if args.fake_camera else args.camera_front
+    else:
+        logging.info("No overview camera -- episodes will have no front images.")
 
     collect_args = {
         "serials": serials,

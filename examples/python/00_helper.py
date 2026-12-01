@@ -482,6 +482,10 @@ class Gripper:
     def apply(self):
         self.set_target([GRIP_CLOSED if self.closed[s] else GRIP_OPEN for s in ("right", "left")])
 
+    def open_full(self):
+        self.closed = {"right": False, "left": False}
+        self.apply()
+
     def set_target(self, normalized_q):
         if not np.isfinite(self.min_q).all() or not np.isfinite(self.max_q).all():
             logging.error("Gripper travel limits unknown -- homing has not run.")
@@ -551,6 +555,10 @@ class FakeGripper:
         self.apply()
         logging.info("%s gripper %s", side.upper(), "closed" if self.closed[side] else "open")
 
+    def open_full(self):
+        self.closed = {"right": False, "left": False}
+        self.apply()
+
     def apply(self):
         target = [GRIP_CLOSED if self.closed[s] else GRIP_OPEN for s in ("right", "left")]
         # No servo to lag behind the command, so measured is simply the command.
@@ -612,6 +620,12 @@ class RemoteGripper:
         value = 0.0 if self.closed[side] else self.open_fraction
         self.client.set_target(**{side: value})
         logging.info("%s gripper %s", side.upper(), "closed" if self.closed[side] else "open")
+
+    def open_full(self):
+        """Both hands fully open (the whole stroke, not the 30 % RT opening). For resets."""
+        self.closed = {"right": False, "left": False}
+        self.client.set_target(right=1.0, left=1.0)
+        logging.info("Grippers fully open")
 
     def stop(self):
         # The server holds the last target; disconnecting never opens a hand.

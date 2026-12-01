@@ -100,6 +100,8 @@ def main(address, model, power, servo, gripper_mode, collect_args, gripper_host=
     robot_model = robot.model()
     # Collecting: the first episode starts from a randomised wrist too, like every reset.
     helper.move_to_ready(robot, robot_model, left_arm=noisy_left_ready() if collect_args is not None else None)
+    if collect_args is not None and gripper is not None:
+        gripper.open_full()  # every episode starts with the hands wide open
 
     jogger = helper.ArmJogger(robot, robot_model)
 
@@ -137,6 +139,9 @@ def main(address, model, power, servo, gripper_mode, collect_args, gripper_host=
             logging.error("Lift refused -- not moving to the ready pose; the arms stay where they are.")
             jogger.reopen()
             return
+        # Release only once clear of the work area: opening down there knocked into things.
+        if gripper is not None:
+            gripper.open_full()
         if not helper.move_to_ready(robot, robot_model, fatal=False, left_arm=noisy_left_ready()):
             logging.error("Ready pose refused -- the arms are where you left them.")
         jogger.reopen()
@@ -238,6 +243,7 @@ if __name__ == "__main__":
     parser.add_argument("--dataset", type=str, default="dataset", help="Dataset root (default: ./dataset)")
     parser.add_argument("--camera-right", type=str, default=None, help="Serial of the right gripper's D405")
     parser.add_argument("--camera-left", type=str, default=None, help="Serial of the left gripper's D405")
+    parser.add_argument("--camera-front", type=str, default=None, help="Serial of the overview D455 (optional)")
     parser.add_argument("--fake-camera", action="store_true", help="Synthetic frames instead of a D405")
     parser.add_argument("--cam-width", type=int, default=collect.CAM_WIDTH)
     parser.add_argument("--cam-height", type=int, default=collect.CAM_HEIGHT)
@@ -260,6 +266,8 @@ if __name__ == "__main__":
                     serials["right"] = args.camera_right or None
                 if args.camera_left is not None:
                     serials["left"] = args.camera_left or None
+            if args.camera_front is not None:
+                serials[collect.FRONT] = None if args.fake_camera else (args.camera_front or None)
             collect_args = {
                 "serials": serials, "fake": args.fake_camera, "dataset": args.dataset,
                 "width": args.cam_width, "height": args.cam_height, "fps": args.cam_fps,

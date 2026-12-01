@@ -54,9 +54,16 @@ CAM_WARMUP_EPS = 0.5        # mean brightness change that counts as "still settl
 CAM_DARK_MEAN = 2.0         # below this the picture is black, not merely dim
 
 # Sampling. Same knobs as the reference: the loop ticks every COLLECT_SLEEP and takes
-# every COLLECT_INTERVAL-th tick, so the default is ~20 Hz.
-COLLECT_INTERVAL = 5
+# every COLLECT_INTERVAL-th tick. 3 x 10 ms (plus loop overhead) is ~32 Hz, just above
+# the cameras' 30 fps: with frame dedupe on, every camera frame is then picked up exactly
+# once, so an arm with a camera records at the camera's 30 Hz. The tick has to stay
+# faster than the camera -- any slower and frames are skipped (5 ticks gave 19.6 Hz).
+COLLECT_INTERVAL = 3
 COLLECT_SLEEP = 0.01
+
+# Key in the cameras dict for the fixed overview camera (D455F in front of the robot).
+# It is not an arm: its frame is stored alongside each arm's sample, in every arm's dataset.
+FRONT = "front"
 
 DATASET_DIRNAME = {"right": "rby-right-arm", "left": "rby-left-arm"}
 
@@ -281,11 +288,12 @@ class ServerCamera:
 
 
 # rby1kit-camera-server publishes each camera under its configs/base.yaml key.
-SERVER_CAMERA_NAME = {"right": "right_wrist", "left": "left_wrist"}
+SERVER_CAMERA_NAME = {"right": "right_wrist", "left": "left_wrist", FRONT: "front"}
 
 
 def open_cameras(serials, fake=False, width=CAM_WIDTH, height=CAM_HEIGHT, fps=CAM_FPS, source="direct"):
     """Open one camera per side. serials maps side -> serial (or None for any device).
+    The key FRONT opens the overview camera the same way.
 
     A side missing from serials simply has no camera: its episode is then poses only,
     which is what the reference does when it runs without one. Returns side -> camera.
@@ -298,7 +306,14 @@ def open_cameras(serials, fake=False, width=CAM_WIDTH, height=CAM_HEIGHT, fps=CA
     cameras = {}
     opened = {}
     for side, serial in serials.items():
-        key = serial if serial is not None else "__any__"
+        # What identifies one physical source: a dummy is per side, a server camera is its
+        # shared-memory name, a direct device is its serial (None = whichever is first).
+        if fake:
+            key = side
+        elif source == "server":
+            key = SERVER_CAMERA_NAME[side]
+        else:
+            key = serial if serial is not None else "__any__"
         if key in opened:
             helper.logging.warning("Camera %s: sharing the %s camera -- both arms record the same view.",
                                    side, [s for s, c in cameras.items() if c is opened[key]][0])
@@ -313,7 +328,10 @@ def open_cameras(serials, fake=False, width=CAM_WIDTH, height=CAM_HEIGHT, fps=CA
         try:
             cam.start()
         except Exception as e:
-            helper.logging.error("Camera %s failed to start (%s) -- that arm records poses only.", side, e)
+            if side == FRONT:
+                helper.logging.error("Camera front failed to start (%s) -- no overview images.", e)
+            else:
+                helper.logging.error("Camera %s failed to start (%s) -- that arm records poses only.", side, e)
             continue
         cameras[side] = cam
         opened[key] = cam
@@ -353,9 +371,16 @@ class ArmCollector:
 
         self.dyn = robot.get_dynamics()
         self.dyn_state = self.dyn.make_state(["base", "ee_right", "ee_left"], robot_model.robot_joint_names)
+        # Each arm's own joints, for the per-arm velocity/torque file.
+        self.arm_idx = {"right": list(robot_model.right_arm_idx), "left": list(robot_model.left_arm_idx)}
 
         self.imgs = {s: [] for s in self.sides}
+        # Overview camera frame taken with each arm sample, row-aligned with motions.
+        self.front = cameras.get(FRONT)
+        self.front_imgs = {s: [] for s in self.sides}
+        self.front_times = {s: [] for s in self.sides}   # (frame_device_ms, frame_wall)
         self.motions = {s: [] for s in self.sides}
+        self.joints = {s: [] for s in self.sides}    # [q (7), qd (7), tau (7)], row-aligned with motions
         self.timestamps = {s: [] for s in self.sides}
         self.times = {s: [] for s in self.sides}     # (sample, pose, frame_device_ms, frame_wall)
 
@@ -388,7 +413,10 @@ class ArmCollector:
     def clear(self):
         for s in self.sides:
             self.imgs[s].clear()
+            self.front_imgs[s].clear()
+            self.front_times[s].clear()
             self.motions[s].clear()
+            self.joints[s].clear()
             self.timestamps[s].clear()
             self.times[s].clear()
         self.steps = 0
@@ -415,9 +443,17 @@ class ArmCollector:
 
         # One state read and one FK pass feed both arms.
         pose_wall = time.time()
-        q = np.array(self.robot.get_state().position)
+        state = self.robot.get_state()
+        q = np.array(state.position)
+        qd = np.array(state.velocity)
+        tau = np.array(state.torque)
         self.dyn_state.set_q(q)
         self.dyn.compute_forward_kinematics(self.dyn_state)
+
+        # One overview frame for this tick, shared by both arms.
+        front_img, front_ts, front_wall = self.front.latest if self.front is not None else (None, np.nan, np.nan)
+        if self.front is not None and front_img is None:
+            return  # keep len(front_imgs) == len(motions); only before its first frame
 
         for side in self.sides:
             t = self.dyn.compute_transformation(self.dyn_state, 0, helper.ArmJogger.LINK_OF[side])
@@ -437,7 +473,12 @@ class ArmCollector:
             else:
                 frame_ts, frame_wall = np.nan, np.nan
 
+            if self.front is not None:
+                self.front_imgs[side].append(front_img)
+                self.front_times[side].append((front_ts, front_wall))
             self.motions[side].append(motion)
+            idx = self.arm_idx[side]
+            self.joints[side].append(np.hstack((q[idx], qd[idx], tau[idx])))
             self.timestamps[side].append(datetime.now().strftime("%Y%m%d_%H%M%S_%f"))
             self.times[side].append((now, pose_wall, frame_ts, frame_wall))
 
@@ -467,7 +508,10 @@ class ArmCollector:
 
             if self.imgs[side]:
                 np.save(os.path.join(out, f"imgs_{ts}.npy"), np.array(self.imgs[side]))
+            if self.front_imgs[side]:
+                np.save(os.path.join(out, f"front_imgs_{ts}.npy"), np.array(self.front_imgs[side]))
             np.save(os.path.join(out, f"motions_{ts}.npy"), np.array(self.motions[side]))
+            np.save(os.path.join(out, f"joints_{ts}.npy"), np.array(self.joints[side]))
 
             with open(os.path.join(out, f"timestamps_{ts}.txt"), "w") as f:
                 f.write("\n".join(self.timestamps[side]) + "\n")
@@ -483,23 +527,38 @@ class ArmCollector:
                 f.write(f"robots: rby1_{side}_arm\n")
                 f.write(f"camera: {camera_desc}\n")
                 f.write("per-robot format: [x, y, z, qx, qy, qz, qw, gripper]\n")
+                n = len(self.arm_idx[side])
+                f.write(f"joints format: [q_0..q_{n-1} (rad), qd_0..qd_{n-1} (rad/s), tau_0..tau_{n-1} (Nm)], "
+                        f"arm joint indices {self.arm_idx[side]}, same rows as motions\n")
                 f.write(f"gripper: measured encoder, normalised 0 open .. 1 closed"
                         f"{'' if self.gripper else ' (unavailable, NaN)'}"
                         f"{'' if getattr(self.gripper, 'open_fraction', None) is None else f' (0 = opened to {self.gripper.open_fraction:.0%} of full stroke)'}\n")
                 if cam is not None:
                     f.write(f"image: {cam.width}x{cam.height}@{cam.fps} bgr8\n")
                     f.write(f"frame dedupe: {self.dedupe_frames}\n")
+                if self.front is not None:
+                    fdesc = ("DUMMY -- synthetic frames" if isinstance(self.front, DummyCamera)
+                             else f"realsense d455 {self.front.serial}")
+                    f.write(f"front camera: {fdesc}, {self.front.width}x{self.front.height} bgr8, "
+                            f"front_imgs rows = motions rows (latest frame at sample time, may repeat)\n")
+                f.write(f"collect rate: tick {self.collect_sleep * 1000:.0f} ms x {self.collect_interval}\n")
 
             # Sample, pose and frame times are separate columns because they are separate
             # events: the frame in hand at sample time was captured earlier, and how much
             # earlier is the thing you need when the alignment looks wrong later.
             with open(os.path.join(out, f"times_{ts}.csv"), "w") as f:
-                f.write("sample_wall,pose_wall,frame_device_ms,frame_wall\n")
-                for row in self.times[side]:
-                    f.write("%.6f,%.6f,%.3f,%.6f\n" % row)
+                if self.front is not None:
+                    f.write("sample_wall,pose_wall,frame_device_ms,frame_wall,front_device_ms,front_wall\n")
+                    for row, frow in zip(self.times[side], self.front_times[side]):
+                        f.write("%.6f,%.6f,%.3f,%.6f,%.3f,%.6f\n" % (row + frow))
+                else:
+                    f.write("sample_wall,pose_wall,frame_device_ms,frame_wall\n")
+                    for row in self.times[side]:
+                        f.write("%.6f,%.6f,%.3f,%.6f\n" % row)
 
-            helper.logging.info("Saved %s | images: %d, motions: %d -> %s",
-                                side, len(self.imgs[side]), len(self.motions[side]), out)
+            helper.logging.info("Saved %s | images: %d, front: %d, motions: %d -> %s",
+                                side, len(self.imgs[side]), len(self.front_imgs[side]),
+                                len(self.motions[side]), out)
             if isinstance(cam, DummyCamera):
                 helper.logging.warning("  %s images are SYNTHETIC (--fake-camera) -- not training data.", side)
 

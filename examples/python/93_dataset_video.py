@@ -7,10 +7,11 @@
 # itself -- a gripper value that flips a second after the fingers visibly close, or a
 # pose that moves while the picture does not.
 #
-# Each frame is the camera picture with the logged values burned in, and beside it a
+# Each frame is the camera picture with the logged values burned in, then the overview
+# (front) camera's picture when the episode has a front_imgs_*.npy, and beside them a
 # plot panel: hand position (cm, relative to the first sample), hand rotation as
-# roll / pitch / yaw (deg, from the quaternion) and the gripper, with a cursor at the
-# current frame.
+# roll / pitch / yaw (deg, from the quaternion), the gripper and, when the episode has a
+# joints_*.npy, each arm joint's torque (Nm), with a cursor at the current frame.
 #
 # One video per arm. The two arms are not rendered side by side because they do not have
 # the same number of frames: each arm samples at its own camera's rate, so their indices
@@ -65,7 +66,7 @@ def episodes(arm_dir):
 def load_episode(arm_dir, ts):
     imgs_path = os.path.join(arm_dir, f"imgs_{ts}.npy")
     if not os.path.exists(imgs_path):
-        return None, None, None
+        return None, None, None, None, None
     # mmap: an episode can be gigabytes, and only one frame is needed at a time.
     imgs = np.load(imgs_path, mmap_mode="r")
     motions = np.load(os.path.join(arm_dir, f"motions_{ts}.npy"))
@@ -75,18 +76,29 @@ def load_episode(arm_dir, ts):
     if os.path.exists(times_path):
         rows = np.genfromtxt(times_path, delimiter=",", names=True)
         sample_wall = np.atleast_1d(rows["sample_wall"])
-    return imgs, motions, sample_wall
+
+    # [q, qd, tau] per row (7 each); a few early episodes have [qd, tau], older ones none.
+    joints_path = os.path.join(arm_dir, f"joints_{ts}.npy")
+    joints = np.load(joints_path) if os.path.exists(joints_path) else None
+
+    front_path = os.path.join(arm_dir, f"front_imgs_{ts}.npy")
+    front = np.load(front_path, mmap_mode="r") if os.path.exists(front_path) else None
+    return imgs, motions, sample_wall, joints, front
 
 
 def playback_fps(sample_wall, fallback):
     """Real-time playback rate, taken from the recorded sample times when available.
 
-    The median gap rather than the mean: a pause while the operator repositions would
-    drag a mean down and play the whole episode back in slow motion.
+    The mean gap, but over normal gaps only: a pause while the operator repositions would
+    drag a plain mean down and play the whole episode back in slow motion. Not the median
+    either -- at 30 Hz most gaps are one ~30 ms collector tick and every so often one is
+    two, so the median alone runs the video ~10% fast.
     """
     if sample_wall is None or len(sample_wall) < 2:
         return fallback
-    dt = np.median(np.diff(sample_wall))
+    d = np.diff(sample_wall)
+    d = d[d < 3 * np.median(d)]
+    dt = d.mean() if len(d) else 0.0
     return float(np.clip(1.0 / dt, 1.0, 120.0)) if dt > 0 else fallback
 
 
@@ -126,7 +138,7 @@ def quat_to_rpy_deg(q):
     return np.rad2deg(np.unwrap(np.stack([roll, pitch, yaw], 1), axis=0))
 
 
-def make_plot_panel(t, motions, w, h):
+def make_plot_panel(t, motions, w, h, torque=None):
     """Draw the whole episode's curves once. Returns (BGR image, time -> pixel x).
 
     Rendering a matplotlib figure per frame would take minutes for a long episode; the
@@ -137,8 +149,9 @@ def make_plot_panel(t, motions, w, h):
     grip = motions[:, 7]
 
     dpi = 100
-    fig, axes = plt.subplots(3, 1, figsize=(w / dpi, h / dpi), dpi=dpi, sharex=True,
-                             gridspec_kw={"height_ratios": [1.2, 1.2, 0.7]})
+    ratios = [1.2, 1.2, 0.7] + ([1.4] if torque is not None else [])
+    fig, axes = plt.subplots(len(ratios), 1, figsize=(w / dpi, h / dpi), dpi=dpi, sharex=True,
+                             gridspec_kw={"height_ratios": ratios})
     for k, (n, c) in enumerate(zip("xyz", ("tab:red", "tab:green", "tab:blue"))):
         axes[0].plot(t, pos[:, k], color=c, lw=1.2, label=n)
     axes[0].set_ylabel("pos Δ [cm]", fontsize=8)
@@ -149,11 +162,18 @@ def make_plot_panel(t, motions, w, h):
     axes[2].set_ylim(-0.1, 1.1)
     axes[2].set_yticks([0, 1], ["open", "closed"])
     axes[2].set_ylabel("gripper", fontsize=8)
-    axes[2].set_xlabel("t [s]", fontsize=8)
+    if torque is not None:
+        cmap = plt.get_cmap("tab10")
+        for k in range(torque.shape[1]):
+            axes[3].plot(t, torque[:, k], color=cmap(k), lw=1.0, label=f"j{k}")
+        axes[3].set_ylabel("torque [Nm]", fontsize=8)
+    axes[-1].set_xlabel("t [s]", fontsize=8)
     for ax in axes:
         ax.grid(alpha=0.3)
         ax.tick_params(labelsize=7)
-        if ax is not axes[2]:
+        if torque is not None and ax is axes[3]:
+            ax.legend(fontsize=6, ncol=torque.shape[1], loc="upper left", handlelength=1.0, columnspacing=0.8)
+        elif ax is not axes[2]:
             ax.legend(fontsize=7, ncol=3, loc="upper left")
             lo, hi = ax.get_ylim()
             if hi - lo < 1.0:  # a still arm: keep the flat lines readable, not zoomed noise
@@ -167,7 +187,7 @@ def make_plot_panel(t, motions, w, h):
     x0 = to_px.transform((t[0], 0))[0]
     x1 = to_px.transform((t[-1], 0))[0] if t[-1] > t[0] else x0 + 1
     y_top = fig_h - axes[0].get_window_extent().y1
-    y_bot = fig_h - axes[2].get_window_extent().y0
+    y_bot = fig_h - axes[-1].get_window_extent().y0
     plt.close(fig)
 
     def cursor_x(ti):
@@ -177,7 +197,7 @@ def make_plot_panel(t, motions, w, h):
 
 
 def render(arm, arm_dir, ts, out_dir, fallback_fps):
-    imgs, motions, sample_wall = load_episode(arm_dir, ts)
+    imgs, motions, sample_wall, joints, front = load_episode(arm_dir, ts)
     if imgs is None:
         print(f"  {arm}: episode {ts} has no imgs_*.npy (poses only) -- skipped")
         return None
@@ -191,15 +211,28 @@ def render(arm, arm_dir, ts, out_dir, fallback_fps):
 
     fps = playback_fps(sample_wall, fallback_fps)
     h, w = imgs.shape[1:3]
+    # No front file, or one that does not line up -> just leave the view out.
+    if front is not None and len(front) < n:
+        front = None
+    front_w = 0
+    if front is not None:
+        fh, fw = front.shape[1:3]
+        front_w = int(round(fw * h / fh))
     t0 = sample_wall[0] if sample_wall is not None and len(sample_wall) else 0.0
     if sample_wall is not None and len(sample_wall) >= n:
         t = sample_wall[:n] - t0
     else:
         t = np.arange(n) / fps
 
-    panel, cursor_x, (y_top, y_bot) = (make_plot_panel(t, motions[:n], w, h) if plt is not None
+    # No joints file (older episodes) -> no torque plot, the panel is as before.
+    # Torque is the last block either way: 3 blocks (q, qd, tau) or 2 (qd, tau).
+    torque = None
+    if joints is not None and len(joints) >= n:
+        cols = joints.shape[1]
+        torque = joints[:n, cols - cols // (3 if cols % 3 == 0 else 2):]
+    panel, cursor_x, (y_top, y_bot) = (make_plot_panel(t, motions[:n], w, h, torque) if plt is not None
                                        else (None, None, (0, 0)))
-    out_w = w + (panel.shape[1] if panel is not None else 0)
+    out_w = w + front_w + (panel.shape[1] if panel is not None else 0)
 
     os.makedirs(out_dir, exist_ok=True)
     out_path = os.path.join(out_dir, f"{ARM_DIR[arm]}_{ts}.mp4")
@@ -222,6 +255,12 @@ def render(arm, arm_dir, ts, out_dir, fallback_fps):
 
     for i in range(n):
         frame = draw_overlay(np.array(imgs[i]), i, n, motions[i], t[i])  # mmap -> writable copy
+        if front is not None:
+            f = np.array(front[i])
+            if f.shape[0] != h:
+                f = cv2.resize(f, (front_w, h))
+            cv2.putText(f, "front", (8, 20), FONT, 0.5, FG, 1)
+            frame = np.hstack([frame, f])
         if panel is not None:
             side = panel.copy()
             cx = cursor_x(t[i])
