@@ -21,38 +21,35 @@
 
   <worldbody>
     <!--
-      테이블: 높이 0.6 m (상판 윗면), 상판 가로(y) 70 cm x 세로(x) 50 cm, 두께 3 cm.
+      테이블: 높이 0.733 m (상판 윗면), 상판 가로(y) 70 cm x 세로(x) 50 cm, 두께 3 cm.
       joint 가 없으므로 고정 물체. MuJoCo box size 는 반치수(half-size)다.
 
-      중심 x=0.58, 앞 모서리 x=0.33. 로봇 쪽으로 더 붙일 수 없는 이유는, 상판 높이
-      (z 0.55~0.60)에서 가장 앞으로 나온 로봇 부품이 ready 자세의 왼팔 x=0.306 이라
-      2 cm 정도만 띄운 값이기 때문이다.
+      높이는 2026-12-01 KIMM 수집에 맞췄다. 로봇이 그날의 준비 자세(00_helper.py READY_*,
+      허리 0/15.18/-30.31/35.04)로 서고, 150 에피소드의 "그리퍼가 처음 닫힌 순간" 관절각을
+      이 모델에 넣으면 왼손가락 끝이 z 0.733 ± 0.0015 에 온다. 그 자리가 상판이다.
+      (전에는 허리를 55/-110/55 로 낮추고 상판을 0.6 m 에 뒀다.)
 
-      앞다리는 상판 중심에서 ±0.15 로 당겨 놨다 (전에는 ±0.22). 허리를 55/-110/55 로
-      낮추면서 무릎(link_torso_2)이 z 0.40~0.55 구간에서 x=0.361 까지 나오는데,
-      ±0.22 자리(앞다리 x=0.36~0.40)면 거기에 부딪힌다. 지금은 앞다리가 x=0.41~0.45 라
-      5 cm 정도 여유가 있다. 상판이 앞으로 10 cm 내밀어 있는 평범한 책상 모양이다.
+      중심 x=0.58, 앞 모서리 x=0.33. 앞다리는 상판 중심에서 ±0.15.
+      좌표 변경은 objects_coacd.xml / objects_sdf.xml 에도 똑같이 들어가 있다.
     -->
     <body name="table" pos="0.58 0 0">
-      <geom name="table_top" type="box" size="0.25 0.35 0.015" pos="0 0 0.585"
+      <geom name="table_top" type="box" size="0.25 0.35 0.015" pos="0 0 0.718"
             rgba="0.55 0.38 0.22 1" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
-      <geom name="table_leg_fl" type="box" size="0.02 0.02 0.285" pos=" 0.15  0.32 0.285" rgba="0.3 0.3 0.3 1" contype="1" conaffinity="1"/>
-      <geom name="table_leg_fr" type="box" size="0.02 0.02 0.285" pos=" 0.15 -0.32 0.285" rgba="0.3 0.3 0.3 1" contype="1" conaffinity="1"/>
-      <geom name="table_leg_bl" type="box" size="0.02 0.02 0.285" pos="-0.15  0.32 0.285" rgba="0.3 0.3 0.3 1" contype="1" conaffinity="1"/>
-      <geom name="table_leg_br" type="box" size="0.02 0.02 0.285" pos="-0.15 -0.32 0.285" rgba="0.3 0.3 0.3 1" contype="1" conaffinity="1"/>
+      <geom name="table_leg_fl" type="box" size="0.02 0.02 0.3515" pos=" 0.15  0.32 0.3515" rgba="0.3 0.3 0.3 1" contype="1" conaffinity="1"/>
+      <geom name="table_leg_fr" type="box" size="0.02 0.02 0.3515" pos=" 0.15 -0.32 0.3515" rgba="0.3 0.3 0.3 1" contype="1" conaffinity="1"/>
+      <geom name="table_leg_bl" type="box" size="0.02 0.02 0.3515" pos="-0.15  0.32 0.3515" rgba="0.3 0.3 0.3 1" contype="1" conaffinity="1"/>
+      <geom name="table_leg_br" type="box" size="0.02 0.02 0.3515" pos="-0.15 -0.32 0.3515" rgba="0.3 0.3 0.3 1" contype="1" conaffinity="1"/>
     </body>
 
     <!--
       [고정] 로워 케이스. joint 가 없으므로 테이블(=월드)에 붙박이다.
       STL 원점이 bbox 중심이라 pos 가 곧 케이스 중심이다. 바닥면이 원점에서 -0.0289 라
-      상판(z=0.6) 에 앉히려면 pos z = 0.6 + 0.0289 = 0.6289.
-      앞으로 바짝 당긴 이유: 허리를 낮춘 뒤에도 오른손이 상판 높이로 내려갈 수 있는
-      범위가 x ≤ 0.46 이라서다. 케이스는 x∈[0.354,0.546] 을 차지하니 앞쪽 절반 정도가
-      작업 가능 영역이고, 거기에 퓨즈를 꽂게 된다.
+      상판(z=0.733) 에 앉히려면 pos z = 0.733 + 0.0289 = 0.7619.
+      케이스는 x∈[0.354,0.546] 을 차지한다.
       (목표점은 ready 자세 기준 ±BOX(0.35,0.35,0.30) 로도 잘린다 — 00_helper.py 의 BOX.)
-      - 돌리고 싶으면 quat 을 주면 된다. 지금은 STL 방향 그대로가 원하는 방향이다.
+      - quat="0 0 0 1": STL 방향에서 z 축으로 180° 돌렸다.
     -->
-    <body name="lline_case" pos="0.45 0 0.6289">
+    <body name="lline_case" pos="0.45 0 0.7619" quat="0 0 0 1">
       <geom name="lline_case_geom" type="mesh" mesh="lline_case"
             rgba="0.25 0.35 0.5 1" mass="0.6"
             contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
@@ -61,13 +58,13 @@
     <!--
       [자유] 퓨즈. freejoint 가 있어 집고 놓고 떨어뜨릴 수 있다.
       납작하게 눕힌 자세다 (73.8 x 19.05 x 9.9 mm 그대로, 높이 9.9 mm).
-      quat 은 z축 +90° 회전: 긴 변(73.8)을 좌우(y)로 돌려 폭 19.05 mm 가 x 에 오게 한다.
-      ready 자세에서 두 손가락이 x 로 벌어지므로, 손목을 돌리지 않고 폭을 바로 물 수 있다.
-      바닥이 상판에 닿도록 pos z = 0.6 + 9.915/2 mm = 0.6050.
-      위치는 케이스 오른쪽 빈자리 (0.40, -0.25) — 오른손이 상판까지 내려갈 수 있는
-      x ≤ 0.46, y ∈ [-0.40,-0.10] 한가운데다.
+      위치는 왼팔 앞 (0.4345, 0.2472) — KIMM 150 에피소드에서 그리퍼가 처음 닫힌 순간의
+      왼손 xy 평균이다 (표준편차 약 2 cm).
+      quat 은 z축 +19.2° 회전: 그 순간 왼손 손가락이 벌어지는 방향이 109.2° 라서,
+      폭 19.05 mm(STL y)를 그 방향에 맞췄다. 손목을 돌리지 않고 폭을 바로 물 수 있다.
+      바닥이 상판에 닿도록 pos z = 0.733 + 9.915/2 mm = 0.7380.
     -->
-    <body name="lline_fuse" pos="0.40 -0.25 0.6050" quat="0.70710678 0 0 0.70710678">
+    <body name="lline_fuse" pos="0.4345 0.2472 0.7380" quat="0.98600 0 0 0.16677">
       <freejoint name="lline_fuse_free"/>
       <!-- 보이는 쪽은 메시, 부딪히는 쪽은 박스다 (치수 = STL 실측 반치수).
            메시로 충돌시키면 MuJoCo 가 볼록껍질로 바꾸면서 접촉점이 하나만 잡혀,

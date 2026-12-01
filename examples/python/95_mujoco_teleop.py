@@ -70,14 +70,12 @@ EE_BODY = {"right": "EE_BODY_R", "left": "EE_BODY_L"}
 FINGER = {"right": "gripper_finger_r2", "left": "gripper_finger_l2"}
 FINGER_PAIR = {"right": ("ee_finger_r1", "ee_finger_r2"), "left": ("ee_finger_l1", "ee_finger_l2")}
 
-# Torso held through the whole session (the pad drives only the arms). The stock
-# 45/-90/45 crouch puts the hands at z 0.615, which is barely over a 0.6 m table and
-# leaves the right hand reaching only to x 0.44. Deepening it to 55/-110/55 (the three
-# joints still sum to zero, so the upper body stays upright) drops the hands to 0.521
-# and moves the reachable strip out to x 0.48. Deeper than this the shoulders drop
-# below the table and the near edge of the strip runs away from the robot: at
-# 65/-130/65 the hand can only work x 0.44..0.52.
-READY_TORSO = np.deg2rad([0.0, 55.0, -110.0, 55.0, 0.0, 0.0])
+# Torso held through the whole session (the pad drives only the arms). Same ready pose
+# as the real robot used for the 2026-12-01 KIMM collection (00_helper.py READY_*), so
+# the sim starts where every recorded episode started and logged joints replay as-is.
+# The table in custom/objects.xml is set to the height that pose works at (top 0.733 m).
+# (Before, the torso crouched at 55/-110/55 for a 0.6 m table.)
+READY_TORSO = helper.READY_TORSO
 READY_ARM = {"right": helper.READY_RIGHT_ARM, "left": helper.READY_LEFT_ARM}
 
 GRIP_OPEN, GRIP_CLOSED = 0.05, 0.0

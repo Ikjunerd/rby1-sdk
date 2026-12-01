@@ -41,17 +41,17 @@
     <!-- 테이블: objects.xml 과 동일. 상판 윗면 z=0.6, 앞 모서리 x=0.33,
          앞다리는 중심에서 ±0.15 (낮춘 허리의 무릎을 피한다 — objects.xml 주석 참고) -->
     <body name="table" pos="0.58 0 0">
-      <geom name="table_top" type="box" size="0.25 0.35 0.015" pos="0 0 0.585"
+      <geom name="table_top" type="box" size="0.25 0.35 0.015" pos="0 0 0.718"
             rgba="0.55 0.38 0.22 1" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
-      <geom name="table_leg_fl" type="box" size="0.02 0.02 0.285" pos=" 0.15  0.32 0.285" rgba="0.3 0.3 0.3 1" contype="1" conaffinity="1"/>
-      <geom name="table_leg_fr" type="box" size="0.02 0.02 0.285" pos=" 0.15 -0.32 0.285" rgba="0.3 0.3 0.3 1" contype="1" conaffinity="1"/>
-      <geom name="table_leg_bl" type="box" size="0.02 0.02 0.285" pos="-0.15  0.32 0.285" rgba="0.3 0.3 0.3 1" contype="1" conaffinity="1"/>
-      <geom name="table_leg_br" type="box" size="0.02 0.02 0.285" pos="-0.15 -0.32 0.285" rgba="0.3 0.3 0.3 1" contype="1" conaffinity="1"/>
+      <geom name="table_leg_fl" type="box" size="0.02 0.02 0.3515" pos=" 0.15  0.32 0.3515" rgba="0.3 0.3 0.3 1" contype="1" conaffinity="1"/>
+      <geom name="table_leg_fr" type="box" size="0.02 0.02 0.3515" pos=" 0.15 -0.32 0.3515" rgba="0.3 0.3 0.3 1" contype="1" conaffinity="1"/>
+      <geom name="table_leg_bl" type="box" size="0.02 0.02 0.3515" pos="-0.15  0.32 0.3515" rgba="0.3 0.3 0.3 1" contype="1" conaffinity="1"/>
+      <geom name="table_leg_br" type="box" size="0.02 0.02 0.3515" pos="-0.15 -0.32 0.3515" rgba="0.3 0.3 0.3 1" contype="1" conaffinity="1"/>
     </body>
 
     <!-- [고정] 로워 케이스. SDF 라 안쪽 홈이 실제로 비어 있다: 퓨즈를 떨어뜨리면
          자리에 따라 z 0.615~0.647 까지 내려앉는다 (볼록껍질이면 0.663 에서 멈춘다). -->
-    <body name="lline_case" pos="0.45 0 0.6289">
+    <body name="lline_case" pos="0.45 0 0.7619" quat="0 0 0 1">
       <geom name="lline_case_geom" type="sdf" mesh="lline_case"
             rgba="0.25 0.35 0.5 1" mass="0.6"
             contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001">
@@ -66,7 +66,7 @@
            solref="0.004 1" 로 단단히 잡아야 손가락이 뚫고 닫히지 않는다.
            질량 0.05 kg 은 실제 퓨즈 무게대이면서 접촉이 물러지지 않는 선이다.
          나머지 절반은 스크립트 쪽 — 손가락 패드(_FINGER_PAD)와 씬의 impratio="10". -->
-    <body name="lline_fuse" pos="0.40 -0.25 0.6050" quat="0.70710678 0 0 0.70710678">
+    <body name="lline_fuse" pos="0.4345 0.2472 0.7380" quat="0.98600 0 0 0.16677">
       <freejoint name="lline_fuse_free"/>
       <geom name="lline_fuse_geom" type="sdf" mesh="lline_fuse"
             rgba="0.9 0.5 0.1 1" mass="0.05"
