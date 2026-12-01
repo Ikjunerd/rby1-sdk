@@ -1,0 +1,9 @@
+robots: rby1_left_arm
+camera: realsense d405 230422271529
+per-robot format: [x, y, z, qx, qy, qz, qw, gripper]
+joints format: [q_0..q_6 (rad), qd_0..qd_6 (rad/s), tau_0..tau_6 (Nm)], arm joint indices [17, 18, 19, 20, 21, 22, 23], same rows as motions
+gripper: measured encoder, normalised 0 open .. 1 closed (0 = opened to 30% of full stroke)
+image: 640x480@30 bgr8
+frame dedupe: True
+front camera: realsense d455 338122303338, 640x480 bgr8, front_imgs rows = motions rows (latest frame at sample time, may repeat)
+collect rate: tick 10 ms x 3
