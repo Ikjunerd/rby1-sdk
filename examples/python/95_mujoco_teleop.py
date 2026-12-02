@@ -73,7 +73,8 @@ FINGER_PAIR = {"right": ("ee_finger_r1", "ee_finger_r2"), "left": ("ee_finger_l1
 # Torso held through the whole session (the pad drives only the arms). Same ready pose
 # as the real robot used for the 2026-12-01 KIMM collection (00_helper.py READY_*), so
 # the sim starts where every recorded episode started and logged joints replay as-is.
-# The table in custom/objects.xml is set to the height that pose works at (top 0.733 m).
+# The table in custom/objects.xml is set to the height that pose worked at (written by
+# 96_mujoco_replay.py prepare from the logged grasps).
 # (Before, the torso crouched at 55/-110/55 for a 0.6 m table.)
 READY_TORSO = helper.READY_TORSO
 READY_ARM = {"right": helper.READY_RIGHT_ARM, "left": helper.READY_LEFT_ARM}
@@ -147,14 +148,56 @@ _BASE_CASTERS = [(
     ' friction="0.05 0.005 0.0001" rgba="0.2 0.2 0.2 1" group="3" contype="1" conaffinity="1"/>',
 )]
 
+# D405 on the side of each gripper body, 45 mm off its axis (EE frame y; the fingers open
+# along x), lens 40 mm below the EE body origin -- right hand at -y, left hand at +y. Like
+# the real robot, the camera is tilted CAM_TILT_DEG toward the gripper: turned about its
+# own x axis so the view leans back toward the fingers. The housing and lens turn with it
+# (they hang off the same body, pivoting at the lens).
+CAM_TILT_DEG = 15.0
+
+
+def _d405(side, name, resolution, y=-0.045):
+    """y: which side of the gripper body the camera sits on (EE frame). The tilt always
+    leans the view back toward the gripper axis."""
+    h = np.radians(CAM_TILT_DEG) / 2 * (1 if y < 0 else -1)
+    return (
+        f'<body name="d405_{side}" pos="0 {y} -0.040" quat="{np.cos(h):.6f} {np.sin(h):.6f} 0 0">'
+        # A body needs some mass; keep it negligible so the arm's dynamics stay as before.
+        '<inertial pos="0 0 0" mass="1e-6" diaginertia="1e-12 1e-12 1e-12"/>'
+        f'<camera name="{name}" pos="0 0 0" fovy="58" resolution="{resolution}"/>'
+        '<geom type="box" size="0.021 0.0115 0.021" pos="0 0 0.024" mass="0"'
+        ' rgba="0.11 0.12 0.14 1" group="2" contype="0" conaffinity="0"/>'
+        '<geom type="cylinder" size="0.005 0.0005" pos="0 0 0.0025" quat="0.7071 0.7071 0 0"'
+        ' mass="0" rgba="0.1 0.25 0.45 1" group="2" contype="0" conaffinity="0"/>'
+        '</body>'
+    )
+
+
 _GRIPPER_CAM = [(
     '<body name="EE_BODY_R" pos="0 0 -0.1261">',
-    '<body name="EE_BODY_R" pos="0 0 -0.1261">'
-    '<camera name="gripper_cam_r" pos="0 -0.045 -0.040" fovy="58" resolution="640 360"/>'
-    '<geom type="box" size="0.021 0.0115 0.021" pos="0 -0.045 -0.016" mass="0"'
+    '<body name="EE_BODY_R" pos="0 0 -0.1261">' + _d405("r", "gripper_cam_r", "640 360"),
+), (
+    # The left hand's D405, the one the KIMM data was recorded with (640x480 colour).
+    # EE_BODY_L's frame matches EE_BODY_R's, but on the real robot this camera sits on the
+    # opposite side of the gripper from the right one: +y.
+    '<body name="EE_BODY_L" pos="0 0 -0.1261">',
+    '<body name="EE_BODY_L" pos="0 0 -0.1261">' + _d405("l", "gripper_cam_l", "640 480", y=0.045),
+)]
+
+# D455 overview camera on the front of the head (link_head_2), looking straight ahead and
+# down at the workspace, like the "front" camera of the KIMM data (640x480 colour). With
+# the head joints at 0 and the KIMM ready torso (which leans the head 20 deg forward) it
+# looks 75 deg below horizontal, centred on x 0.42 m at table height. Vertical fov 65 deg
+# (the D455 colour sensor's), so about 81 deg across at 4:3. Housing 124 x 29 x 26 mm.
+_HEAD_CAM = [(
+    '<include file="./assets/NECK_2/geoms.xml" />',
+    '<include file="./assets/NECK_2/geoms.xml" />'
+    '<body name="d455_head" pos="0.045 0 0.020" xyaxes="0 -1 0 0.82068 0 0.57139">'
+    '<inertial pos="0 0 0" mass="1e-6" diaginertia="1e-12 1e-12 1e-12"/>'
+    '<camera name="overview_cam" pos="0 0 0" fovy="65" resolution="640 480"/>'
+    '<geom type="box" size="0.062 0.0145 0.013" pos="0 0 0.013" mass="0"'
     ' rgba="0.11 0.12 0.14 1" group="2" contype="0" conaffinity="0"/>'
-    '<geom type="cylinder" size="0.005 0.0005" pos="0 -0.045 -0.0375" quat="0.7071 0.7071 0 0"'
-    ' mass="0" rgba="0.1 0.25 0.45 1" group="2" contype="0" conaffinity="0"/>',
+    '</body>',
 )]
 
 _FINGER_PAD = [(
@@ -176,7 +219,7 @@ def _patched_robot(tmp):
     os.symlink(os.path.join(os.path.dirname(ROBOT_XML), "assets"), os.path.join(tmp, "assets"))
     with open(ROBOT_XML) as f:
         xml = f.read()
-    for old, new in _LEFT_FINGER_FIX + _FINGER_PAD + _GRIPPER_CAM + _BASE_CASTERS:
+    for old, new in _LEFT_FINGER_FIX + _FINGER_PAD + _GRIPPER_CAM + _HEAD_CAM + _BASE_CASTERS:
         if old not in xml:
             raise RuntimeError(f"rby1_v1.2.xml changed, finger patch no longer applies: {old}")
         xml = xml.replace(old, new)

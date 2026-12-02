@@ -28,3 +28,22 @@ python windows\run_mujoco_teleop.py --probe
 ```
 
 스틱을 움직이고 버튼을 누르면서 출력되는 번호를 보고, 다르면 `pad_mapping_windows.py`를 고친다.
+
+# KIMM 수집 데이터 리플레이 (가상 조립)
+
+`examples/python/96_mujoco_replay.py`를 Windows에서 돌리는 래퍼가 `run_mujoco_replay.cmd`다. 데이터는 `windows/dataset-kimm-rby1-for-mujoco/`(joints/motions/times npy·csv)를 읽는다. 명령 프롬프트에서 레포 폴더로 이동한 뒤 실행한다.
+
+```
+windows\run_mujoco_replay.cmd prepare
+windows\run_mujoco_replay.cmd run --all --jobs 12
+windows\run_mujoco_replay.cmd run --episode 20261201_131907 --viewer
+windows\run_mujoco_replay.cmd run --episode 20261201_131907 --video replay_131907.mp4
+```
+
+- **prepare:** 데이터에서 테이블 높이와 에피소드별 퓨즈 위치/각도를 계산하고, 소켓·고정판을 놓는다. 결과는 씬 파일 3개(`rby1-sim/scene/custom/objects*.xml`)와 데이터 폴더의 `replay_setup.json`, `replay_fuse_poses.csv`에 쓴다. 조건을 바꿀 때만 다시 돌리면 된다.
+- **run:** 기록된 왼팔 관절각과 그리퍼를 그대로 재생한다. 끝났을 때 퓨즈가 stud에 끼워졌는지(위치 3 mm, 높이 3 mm, 각도 5° 이내) 판정해서 `replay_results.csv`에 쓴다.
+- **기본값 = 2026-12-02 최종 세팅 (150개 중 102개 성공):** 고정판 38 mm, 소켓 중심 (396.09, −32.81) mm·회전 182.32°, 잡는 위치는 놓는 순간 계산값 + stud 반대쪽 1 mm. 옵션 없이 `prepare`를 돌리면 이 세팅이 된다. 경위와 결과는 [MUJOCO_REPLAY_2026-12-02.md](../MUJOCO_REPLAY_2026-12-02.md).
+- **prepare 옵션:** `--plate M`(고정판 높이), `--plate-auto`(놓는 높이에서 계산), `--grip-shift M`(잡는 위치 추가 이동), `--grip-center`(퓨즈 중심 기준으로 잡기), `--case-xy X Y`·`--case-yaw DEG`(소켓 위치), `--case-auto`(놓는 위치 평균으로 소켓 배치).
+- **충돌 형상:** 기본은 sdf다. 프로세스마다 굽는 데 약 1분 걸린다. coacd는 stud 둘레가 메워져서 퓨즈가 stud 위에 얹히므로 조립 판정에 쓸 수 없다.
+- **`--jobs N`:** 에피소드를 N개 프로세스로 나눠 돌린다. `--viewer`, `--video`와는 같이 못 쓴다.
+- **성공한 에피소드 목록:** `windows/dataset-kimm-rby1-for-mujoco/replay_success_episodes.txt`.

@@ -155,9 +155,9 @@ def main():
         keep = attrs(src_geom, "contype", "conaffinity", "condim", "friction", "priority", "solref", "solimp")
         if body_name == "lline_fuse":
             # 조각마다 mass 를 주면 합쳐져 버리므로 관성을 바디에 직접 박는다
-            # (73.8 x 19.05 x 9.915 mm 균일 직육면체, objects.xml 의 질량)
+            # (objects.xml 의 충돌 박스 크기 = 퓨즈 외형, 그 질량의 균일 직육면체)
             m = float(src_geom.get("mass", "0.05"))
-            a, bb, c = 0.0738, 0.01905, 0.009915
+            a, bb, c = (2 * float(s) for s in src_geom.get("size").split())
             ix = m / 12 * (bb * bb + c * c)
             iy = m / 12 * (a * a + c * c)
             iz = m / 12 * (a * a + bb * bb)

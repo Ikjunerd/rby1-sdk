@@ -12,44 +12,57 @@
 -->
 <mujoco>
   <asset>
-    <!-- case: m 단위 binary STL, 원점이 bbox 중심 (x±0.096, y±0.130, z±0.0289).
-               이미 긴 변(0.26)이 y 로 눕혀진 채로 나왔으므로 scale 도 1, 회전도 없다.
-         fuse: mm 단위, 원점이 중심, 73.8 x 19.05 x 9.9 mm -->
-    <mesh name="lline_case" file="custom/meshes/lline-lower-case.stl" scale="1 1 1"/>
-    <mesh name="lline_fuse" file="custom/meshes/lline-fuse.stl" scale="0.001 0.001 0.001"/>
+    <!-- case: KIMM 실물 구성 (lower-case-assy-kimm-config.stl: 원래 CAD 에서 뒤쪽 stud 를 뺀 것).
+               windows/lower-case-assy-kimm-config.stl (mm, 원점이 모서리, 긴 변이 x) 을
+               rby1-sim/scene/align_case_stl.py 로 m 단위, bbox 중심 원점, 긴 변 y 로 맞췄다
+               (11.9만 삼각형이라 줄이지 않음; MuJoCo STL 한도 20만). 원래 CAD 는 lline-lower-case.stl.
+               x±0.096, y±0.130, z±0.0289.
+         fuse: mm 단위, 원점이 중심, 68.6 x 19.05 x 9.9 mm, 구멍 ±25.4 mm (간격 50.8, models/fuse-50.8.stl) -->
+    <mesh name="lline_case" file="custom/meshes/lower-case-assy-kimm-config.stl" scale="1 1 1"/>
+    <mesh name="lline_fuse" file="custom/meshes/lline-fuse-50.8.stl" scale="0.001 0.001 0.001"/>
   </asset>
 
   <worldbody>
     <!--
-      테이블: 높이 0.733 m (상판 윗면), 상판 가로(y) 70 cm x 세로(x) 50 cm, 두께 3 cm.
-      joint 가 없으므로 고정 물체. MuJoCo box size 는 반치수(half-size)다.
+      테이블 / 케이스 / 퓨즈의 위치와 자세는 examples/python/96_mujoco_replay.py prepare 가
+      2026-12-01 KIMM 수집 데이터에서 계산해 이 파일과 objects_coacd.xml / objects_sdf.xml
+      에 같이 써 넣는다. 손으로 고치면 다음 prepare 때 덮어써진다.
+      계산 결과와 근거는 windows/dataset-kimm-rby1-for-mujoco/replay_setup.json.
 
-      높이는 2026-12-01 KIMM 수집에 맞췄다. 로봇이 그날의 준비 자세(00_helper.py READY_*,
-      허리 0/15.18/-30.31/35.04)로 서고, 150 에피소드의 "그리퍼가 처음 닫힌 순간" 관절각을
-      이 모델에 넣으면 왼손가락 끝이 z 0.733 ± 0.0015 에 온다. 그 자리가 상판이다.
-      (전에는 허리를 55/-110/55 로 낮추고 상판을 0.6 m 에 뒀다.)
-
-      중심 x=0.58, 앞 모서리 x=0.33. 앞다리는 상판 중심에서 ±0.15.
-      좌표 변경은 objects_coacd.xml / objects_sdf.xml 에도 똑같이 들어가 있다.
+      테이블: 상판 가로(y) 70 cm x 세로(x) 50 cm, 두께 3 cm, 앞 모서리 x=0.27.
+      상판 높이 = 150 에피소드의 "그리퍼가 닫힌 순간" 관절각을 이 모델에 넣었을 때
+      왼손가락 끝 높이의 최솟값 (어떤 에피소드에서도 손가락이 상판에 박히지 않게).
+      로봇은 그날의 준비 자세(00_helper.py READY_*, 허리 0/15.18/-30.31/35.04)로 선다.
+      앞다리는 상판 중심에서 ±0.15. MuJoCo box size 는 반치수(half-size)다.
     -->
-    <body name="table" pos="0.58 0 0">
-      <geom name="table_top" type="box" size="0.25 0.35 0.015" pos="0 0 0.718"
-            rgba="0.55 0.38 0.22 1" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
-      <geom name="table_leg_fl" type="box" size="0.02 0.02 0.3515" pos=" 0.15  0.32 0.3515" rgba="0.3 0.3 0.3 1" contype="1" conaffinity="1"/>
-      <geom name="table_leg_fr" type="box" size="0.02 0.02 0.3515" pos=" 0.15 -0.32 0.3515" rgba="0.3 0.3 0.3 1" contype="1" conaffinity="1"/>
-      <geom name="table_leg_bl" type="box" size="0.02 0.02 0.3515" pos="-0.15  0.32 0.3515" rgba="0.3 0.3 0.3 1" contype="1" conaffinity="1"/>
-      <geom name="table_leg_br" type="box" size="0.02 0.02 0.3515" pos="-0.15 -0.32 0.3515" rgba="0.3 0.3 0.3 1" contype="1" conaffinity="1"/>
+    <body name="table" pos="0.52 0 0">
+      <geom name="table_top" type="box" size="0.25 0.35 0.015" pos="0 0 0.71423"
+            rgba="0.22 0.50 0.27 1" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="table_leg_fl" type="box" size="0.02 0.02 0.34962" pos="0.15 0.32 0.34962" rgba="0.3 0.3 0.3 1" contype="1" conaffinity="1"/>
+      <geom name="table_leg_fr" type="box" size="0.02 0.02 0.34962" pos="0.15 -0.32 0.34962" rgba="0.3 0.3 0.3 1" contype="1" conaffinity="1"/>
+      <geom name="table_leg_bl" type="box" size="0.02 0.02 0.34962" pos="-0.15 0.32 0.34962" rgba="0.3 0.3 0.3 1" contype="1" conaffinity="1"/>
+      <geom name="table_leg_br" type="box" size="0.02 0.02 0.34962" pos="-0.15 -0.32 0.34962" rgba="0.3 0.3 0.3 1" contype="1" conaffinity="1"/>
+    </body>
+
+    <!-- socket_plate: 케이스를 받치는 고정 판 (KIMM). 높이는 96_mujoco_replay.py prepare 가
+         놓는 순간의 손 높이에서 계산한다 (퓨즈가 그때 핀에 끼워져 있도록). -->
+    <body name="socket_plate" pos="0.39609 -0.03281 0.74823" quat="-0.02023 0 0 0.9998">
+      <geom name="socket_plate_geom" type="box" size="0.106 0.14 0.019" rgba="0.6 0.6 0.62 1" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
     </body>
 
     <!--
       [고정] 로워 케이스. joint 가 없으므로 테이블(=월드)에 붙박이다.
       STL 원점이 bbox 중심이라 pos 가 곧 케이스 중심이다. 바닥면이 원점에서 -0.0289 라
-      상판(z=0.733) 에 앉히려면 pos z = 0.733 + 0.0289 = 0.7619.
-      케이스는 x∈[0.354,0.546] 을 차지한다.
+      상판에 앉히려면 pos z = 상판 + 0.0289.
+      z 축으로 180° + (놓는 순간 손 yaw 의 중앙값, 약 2.3°) 돌렸다. 위치는 퓨즈 자리
+      (케이스 좌표 x 34.2 mm, y -91.0 mm: y -119.0 의 핀과 y -63 의 슬롯 사이, 간격 56 mm =
+      퓨즈 구멍 간격. 원래 CAD 에는 슬롯 자리에 핀이 하나 더 있었다)
+      가 놓는 순간 손 위치의 평균 바로 아래 오도록 잡았다.
+      핀에 퓨즈 구멍이 끼워지려면 sdf 충돌(objects_sdf.xml)이어야 한다. coacd 조각은
+      핀 둘레를 메워서 퓨즈가 핀 위에 얹힌다.
       (목표점은 ready 자세 기준 ±BOX(0.35,0.35,0.30) 로도 잘린다 — 00_helper.py 의 BOX.)
-      - quat="0 0 0 1": STL 방향에서 z 축으로 180° 돌렸다.
     -->
-    <body name="lline_case" pos="0.45 0 0.7619" quat="0 0 0 1">
+    <body name="lline_case" pos="0.39609 -0.03281 0.79613" quat="-0.02023 0 0 0.9998">
       <geom name="lline_case_geom" type="mesh" mesh="lline_case"
             rgba="0.25 0.35 0.5 1" mass="0.6"
             contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
@@ -57,14 +70,13 @@
 
     <!--
       [자유] 퓨즈. freejoint 가 있어 집고 놓고 떨어뜨릴 수 있다.
-      납작하게 눕힌 자세다 (73.8 x 19.05 x 9.9 mm 그대로, 높이 9.9 mm).
-      위치는 왼팔 앞 (0.4345, 0.2472) — KIMM 150 에피소드에서 그리퍼가 처음 닫힌 순간의
-      왼손 xy 평균이다 (표준편차 약 2 cm).
-      quat 은 z축 +19.2° 회전: 그 순간 왼손 손가락이 벌어지는 방향이 109.2° 라서,
-      폭 19.05 mm(STL y)를 그 방향에 맞췄다. 손목을 돌리지 않고 폭을 바로 물 수 있다.
-      바닥이 상판에 닿도록 pos z = 0.733 + 9.915/2 mm = 0.7380.
+      납작하게 눕힌 자세다 (68.6 x 19.05 x 9.9 mm 그대로, 높이 9.9 mm).
+      여기 적힌 자세는 에피소드별 값의 중앙값(왼팔 앞)이다. 리플레이는 에피소드마다
+      replay_setup.json 의 위치/yaw 로 다시 놓는다: 집은 뒤 놓을 때까지 손과 퓨즈의
+      상대 위치가 같다고 보고, 놓는 순간 퓨즈가 핀에 끼워진 자세에서 거꾸로 구한 값이다.
+      바닥이 상판에 닿도록 pos z = 상판 + 9.915/2 mm.
     -->
-    <body name="lline_fuse" pos="0.4345 0.2472 0.7380" quat="0.98600 0 0 0.16677">
+    <body name="lline_fuse" pos="0.4364 0.24831 0.73419" quat="0.99149 0 0 0.13015">
       <freejoint name="lline_fuse_free"/>
       <!-- 보이는 쪽은 메시, 부딪히는 쪽은 박스다 (치수 = STL 실측 반치수).
            메시로 충돌시키면 MuJoCo 가 볼록껍질로 바꾸면서 접촉점이 하나만 잡혀,
@@ -82,7 +94,7 @@
            friction/condim: 손가락 사이에서 미끄러지고 비틀리는 것을 줄인다.
            나머지 절반은 스크립트 쪽이다 — 95_mujoco_teleop.py 의 손가락 패드(_FINGER_PAD)와
            씬의 impratio="10". 둘 중 하나만 빠져도 몇 초 안에 스르륵 빠져나온다. -->
-      <geom name="lline_fuse_geom" type="box" size="0.0369 0.009525 0.004958"
+      <geom name="lline_fuse_geom" type="box" size="0.0343 0.009525 0.004958"
             rgba="0.9 0.5 0.1 0.3" mass="0.05" group="3"
             contype="1" conaffinity="1" condim="4" friction="1.5 0.01 0.001"
             priority="1" solref="0.004 1"/>

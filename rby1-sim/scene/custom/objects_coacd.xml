@@ -511,19 +511,25 @@
     <mesh name="case_495" file="custom/meshes/coacd/case_495.stl" scale="1 1 1"/>
     <mesh name="case_496" file="custom/meshes/coacd/case_496.stl" scale="1 1 1"/>
     <mesh name="case_497" file="custom/meshes/coacd/case_497.stl" scale="1 1 1"/>
-    <mesh name="lline_fuse_vis" file="custom/meshes/lline-fuse.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="lline_fuse_vis" file="custom/meshes/lline-fuse-50.8.stl" scale="0.001 0.001 0.001"/>
   </asset>
 
   <worldbody>
-    <body name="table" pos="0.58 0 0">
-      <geom name="table_top" type="box" size="0.25 0.35 0.015" pos="0 0 0.718" rgba="0.55 0.38 0.22 1" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
-      <geom name="table_leg_fl" type="box" size="0.02 0.02 0.3515" pos=" 0.15  0.32 0.3515" rgba="0.3 0.3 0.3 1" contype="1" conaffinity="1"/>
-      <geom name="table_leg_fr" type="box" size="0.02 0.02 0.3515" pos=" 0.15 -0.32 0.3515" rgba="0.3 0.3 0.3 1" contype="1" conaffinity="1"/>
-      <geom name="table_leg_bl" type="box" size="0.02 0.02 0.3515" pos="-0.15  0.32 0.3515" rgba="0.3 0.3 0.3 1" contype="1" conaffinity="1"/>
-      <geom name="table_leg_br" type="box" size="0.02 0.02 0.3515" pos="-0.15 -0.32 0.3515" rgba="0.3 0.3 0.3 1" contype="1" conaffinity="1"/>
+    <body name="table" pos="0.52 0 0">
+      <geom name="table_top" type="box" size="0.25 0.35 0.015" pos="0 0 0.71423" rgba="0.22 0.50 0.27 1" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+      <geom name="table_leg_fl" type="box" size="0.02 0.02 0.34962" pos="0.15 0.32 0.34962" rgba="0.3 0.3 0.3 1" contype="1" conaffinity="1"/>
+      <geom name="table_leg_fr" type="box" size="0.02 0.02 0.34962" pos="0.15 -0.32 0.34962" rgba="0.3 0.3 0.3 1" contype="1" conaffinity="1"/>
+      <geom name="table_leg_bl" type="box" size="0.02 0.02 0.34962" pos="-0.15 0.32 0.34962" rgba="0.3 0.3 0.3 1" contype="1" conaffinity="1"/>
+      <geom name="table_leg_br" type="box" size="0.02 0.02 0.34962" pos="-0.15 -0.32 0.34962" rgba="0.3 0.3 0.3 1" contype="1" conaffinity="1"/>
     </body>
 
-    <body name="lline_case" pos="0.45 0 0.7619" quat="0 0 0 1">
+    <!-- socket_plate: 케이스를 받치는 고정 판 (KIMM). 높이는 96_mujoco_replay.py prepare 가
+         놓는 순간의 손 높이에서 계산한다 (퓨즈가 그때 핀에 끼워져 있도록). -->
+    <body name="socket_plate" pos="0.39609 -0.03281 0.74823" quat="-0.02023 0 0 0.9998">
+      <geom name="socket_plate_geom" type="box" size="0.106 0.14 0.019" rgba="0.6 0.6 0.62 1" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
+    </body>
+
+    <body name="lline_case" pos="0.39609 -0.03281 0.79613" quat="-0.02023 0 0 0.9998">
       <inertial pos="0 0 0" mass="0.6" diaginertia="0.01 0.01 0.01"/>
       <geom name="lline_case_visual" type="mesh" mesh="lline_case_vis" mass="0"
             rgba="0.25 0.35 0.5 1" group="2" contype="0" conaffinity="0"/>
@@ -1027,9 +1033,9 @@
       <geom name="case_497_col" type="mesh" mesh="case_497" mass="0" group="3" rgba="0.4 0.8 0.4 0.35" contype="1" conaffinity="1" condim="3" friction="1 0.005 0.0001"/>
     </body>
 
-    <body name="lline_fuse" pos="0.4345 0.2472 0.7380" quat="0.98600 0 0 0.16677">
+    <body name="lline_fuse" pos="0.4364 0.24831 0.73419" quat="0.99149 0 0 0.13015">
       <freejoint name="lline_fuse_free"/>
-      <inertial pos="0 0 0" mass="0.05" diaginertia="1.92171e-06 2.31031e-05 2.42056e-05"/>
+      <inertial pos="0 0 0" mass="0.05" diaginertia="1.92171e-06 2.00181e-05 2.11205e-05"/>
       <geom name="lline_fuse_geom" type="sdf" mesh="lline_fuse_vis" mass="0"
             rgba="0.9 0.5 0.1 1" contype="1" conaffinity="1" condim="4" friction="1.5 0.01 0.001" priority="1" solref="0.004 1">
         <plugin instance="lline_fuse_sdf"/>
